@@ -1,0 +1,23 @@
+STUDIO DAYSE FITNESS — PÁGINAS HTML SEPARADAS
+
+Páginas do site:
+- index.html — Início
+- horarios.html — Horários
+- modalidades.html — Modalidades
+- sobre.html — Sobre
+- contato.html — Contato
+- aluno.html — Área do Aluno
+- professor.html — Área do Professor
+- dono.html — Área do Dono
+
+Arquivos compartilhados:
+- styles.css — estilos visuais de todas as páginas
+- script.js — interações e funções demonstrativas
+
+COMO VISUALIZAR:
+1. Extraia todos os arquivos para a mesma pasta.
+2. Abra index.html no navegador.
+3. Use o menu inferior para navegar entre os arquivos HTML.
+
+Os dados de contato, endereço, horários e perfis são exemplos. Atualize-os antes de publicar.
+As funções de cadastro, login e reserva são demonstrações e ainda não usam banco de dados.

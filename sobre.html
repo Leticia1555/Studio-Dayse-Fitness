@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090c">
+  <meta name="description" content="Studio Dayse Fitness — saúde, força e qualidade de vida.">
+  <title>Studio Dayse Fitness | Sobre</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<header>
+  <a class="menu" href="index.html" aria-label="Início">☰</a>
+  <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+    <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
+  </a>
+  <div class="spacer"></div>
+  <button class="iconbtn" type="button" onclick="notify('Você não tem novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
+</header>
+<main>
+<section id="about" class="page active"><div class="welcome about-welcome"><div class="eyebrow">Studio Dayse Fitness</div><h1>Mais saúde,<br><span>mais qualidade de vida.</span></h1><p>Um espaço para cuidar do corpo, desenvolver sua força e conquistar seus objetivos.</p></div><div class="panel"><h2>Sobre o Studio</h2><p class="about-copy">No Studio Dayse Fitness, acreditamos que cada conquista começa com um passo. Oferecemos diferentes modalidades para você encontrar a atividade que combina com seu ritmo e seus objetivos.</p></div><div class="area-grid about-cards"><div class="area-card"><div class="symbol">♡</div><h3>Bem-estar</h3><p>Cuide de você em cada treino.</p></div><div class="area-card"><div class="symbol">✦</div><h3>Dedicação</h3><p>Evolua no seu próprio ritmo.</p></div><div class="area-card"><div class="symbol">♧</div><h3>Comunidade</h3><p>Treine e conquiste junto.</p></div></div></section>
+</main>
+<footer class="site-footer">
+<a href="index.html"><strong>⌂</strong>Início</a>
+<a href="horarios.html"><strong>▦</strong>Horários</a>
+<a href="modalidades.html"><strong>☆</strong>Modalidades</a>
+<a class="active" href="sobre.html"><strong>ⓘ</strong>Sobre</a>
+<a href="contato.html"><strong>✉</strong>Contato</a>
+</footer>
+</div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label>Nome</label><input id="name" placeholder="Seu nome"><label>Detalhes</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
+<script src="script.js" defer></script>
+</body>
+</html>

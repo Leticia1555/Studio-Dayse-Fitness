@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090c">
+  <meta name="description" content="Studio Dayse Fitness — saúde, força e qualidade de vida.">
+  <title>Studio Dayse Fitness | Área do Dono</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<header>
+  <a class="menu" href="index.html" aria-label="Início">☰</a>
+  <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+    <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
+  </a>
+  <div class="spacer"></div>
+  <button class="iconbtn" type="button" onclick="notify('Você não tem novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
+</header>
+<main>
+<section id="owner" class="page active">
+<div class="welcome"><div class="eyebrow">Área do Dono</div><h1>Olá, Administrador!</h1><p>Aqui você gerencia todo o seu Studio.</p><img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=700&q=80" alt=""></div>
+<div class="admin-grid">
+<div class="stat"><div class="bigicon">♟</div><small>Alunos</small><b>428</b></div><div class="stat"><div class="bigicon">♟</div><small>Professores</small><b>12</b></div><div class="stat"><div class="bigicon">▦</div><small>Aulas Hoje</small><b>28</b></div><div class="stat"><div class="bigicon">＄</div><small>Receita do Mês</small><b>R$ 24.780</b></div><div class="stat"><div class="bigicon">↗</div><small>Frequência Média</small><b>87%</b></div><div class="stat"><div class="bigicon">🏆</div><small>Metas</small><b>100%</b></div>
+</div>
+<div class="panel" style="margin-top:18px"><h2>Gestão do Studio</h2><div class="manage">
+<button onclick="openModal('Cadastrar alunos')"><span>♟＋</span>Cadastrar Alunos <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openModal('Gerenciar professores')"><span>♟</span>Gerenciar Professores <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openModal('Horários e modalidades')"><span>▦</span>Horários e Modalidades <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openModal('Planos e pagamentos')"><span>▣</span>Planos e Pagamentos <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openModal('Relatórios e estatísticas')"><span>↗</span>Relatórios e Estatísticas <b style="margin-left:auto;color:var(--pink)">›</b></button>
+</div><button class="primary wide" style="margin-top:18px" onclick="openModal('Suporte')">♧ &nbsp; Suporte — Precisa de ajuda? Fale conosco!</button></div>
+</section>
+</main>
+<footer class="site-footer">
+<a class="active" href="index.html"><strong>⌂</strong>Início</a>
+<a href="horarios.html"><strong>▦</strong>Horários</a>
+<a href="modalidades.html"><strong>☆</strong>Modalidades</a>
+<a href="sobre.html"><strong>ⓘ</strong>Sobre</a>
+<a href="contato.html"><strong>✉</strong>Contato</a>
+</footer>
+</div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label>Nome</label><input id="name" placeholder="Seu nome"><label>Detalhes</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
+<script src="script.js" defer></script>
+</body>
+</html>

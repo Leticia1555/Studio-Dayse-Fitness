@@ -1,0 +1,17 @@
+STUDIO DAYSE FITNESS — CÓDIGO SEPARADO
+
+Arquivos:
+- index.html: estrutura e conteúdo das páginas.
+- styles.css: aparência, cores, layout e responsividade.
+- script.js: navegação, notificações e janelas interativas.
+
+Como usar:
+1. Mantenha os três arquivos na mesma pasta.
+2. Abra o arquivo index.html no navegador.
+3. Para editar o visual, altere styles.css.
+4. Para editar interações, altere script.js.
+
+Observação:
+Esta versão é demonstrativa. Login real, banco de dados, cadastros persistentes,
+reservas e pagamentos precisam de um backend para funcionar de verdade.
+As imagens são carregadas do Unsplash e precisam de internet.
