@@ -11,12 +11,12 @@
 <body>
 <div class="app">
 <header>
-  <a class="menu" href="index.html" aria-label="Início">☰</a>
+  <a class="menu" href="index.html" aria-label="Ir para o início">☰</a>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
   <div class="spacer"></div>
-  <button class="iconbtn" type="button" onclick="notify('Você não tem novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
+  <button class="iconbtn" type="button" onclick="notify('Você tem 3 novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
 </header>
 <main>
 <section id="home" class="page active">
@@ -26,17 +26,17 @@
 </div>
 <h2 class="section-title">Nossas Modalidades</h2>
 <div class="activities">
-<div class="activity"><img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" alt="Natação"><div class="activity-label">〰 Hidro</div><button onclick="notify('Modalidade Hidro selecionada.')">→</button></div>
-<div class="activity"><img src="https://images.unsplash.com/photo-1560090995-01632a28895b?auto=format&fit=crop&w=800&q=80" alt="Natação"><div class="activity-label">〰 Natação</div><button onclick="notify('Modalidade Natação selecionada.')">→</button></div>
-<div class="activity"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80" alt="Pilates"><div class="activity-label">♙ Pilates</div><button onclick="notify('Modalidade Pilates selecionada.')">→</button></div>
-<div class="activity"><img src="https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=800&q=80" alt="Artes marciais"><div class="activity-label">🥋 Jiu-Jitsu</div><button onclick="notify('Modalidade Jiu-Jitsu selecionada.')">→</button></div>
-<div class="activity"><img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1000&q=80" alt="Muay Thai"><div class="activity-label">🥊 Muay-Thai</div><button onclick="notify('Modalidade Muay-Thai selecionada.')">→</button></div>
+<div class="activity"><img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" alt="Hidro"><div class="activity-label">〰 Hidro</div><button onclick="notify('Modalidade Hidro selecionada.')" aria-label="Selecionar Hidro">→</button></div>
+<div class="activity"><img src="https://images.unsplash.com/photo-1560090995-01632a28895b?auto=format&fit=crop&w=800&q=80" alt="Natação"><div class="activity-label">〰 Natação</div><button onclick="notify('Modalidade Natação selecionada.')" aria-label="Selecionar Natação">→</button></div>
+<div class="activity"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80" alt="Pilates"><div class="activity-label">♙ Pilates</div><button onclick="notify('Modalidade Pilates selecionada.')" aria-label="Selecionar Pilates">→</button></div>
+<div class="activity"><img src="https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=800&q=80" alt="Jiu-Jitsu"><div class="activity-label">🥋 Jiu-Jitsu</div><button onclick="notify('Modalidade Jiu-Jitsu selecionada.')" aria-label="Selecionar Jiu-Jitsu">→</button></div>
+<div class="activity"><img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1000&q=80" alt="Muay Thai"><div class="activity-label">🥊 Muay-Thai</div><button onclick="notify('Modalidade Muay-Thai selecionada.')" aria-label="Selecionar Muay-Thai">→</button></div>
 </div>
 <div id="areas" class="area-section"><h2 class="section-title">Acesse sua área</h2>
 <div class="area-grid">
-<div class="area-card" onclick="go('student')"><div class="symbol">♙</div><h3>Aluno</h3><p>Reserve aulas, acompanhe sua evolução.</p></div>
-<div class="area-card" onclick="go('teacher')"><div class="symbol">♧</div><h3>Professor</h3><p>Gerencie suas turmas e registre presenças.</p></div>
-<div class="area-card" onclick="go('owner')"><div class="symbol">⚙</div><h3>Dono</h3><p>Controle sua academia e veja relatórios.</p></div>
+<a class="area-card" href="aluno.html"><div class="symbol">♙</div><h3>Aluno</h3><p>Reserve aulas, acompanhe sua evolução.</p></a>
+<a class="area-card" href="professor.html"><div class="symbol">♧</div><h3>Professor</h3><p>Gerencie suas turmas e registre presenças.</p></a>
+<a class="area-card" href="dono.html"><div class="symbol">⚙</div><h3>Dono</h3><p>Controle sua academia e veja relatórios.</p></a>
 </div></div>
 </section>
 </main>
@@ -48,7 +48,7 @@
 <a href="contato.html"><strong>✉</strong>Contato</a>
 </footer>
 </div>
-<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label>Nome</label><input id="name" placeholder="Seu nome"><label>Detalhes</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
 <script src="script.js" defer></script>
 </body>
 </html>

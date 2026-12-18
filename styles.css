@@ -840,3 +840,8 @@ footer {
   .site-footer { padding: 15px 2%; gap: 3px; }
   .site-footer a { font-size: 10px; }
 }
+
+/* Links no lugar de divs clicáveis */
+a.area-card,a.map-preview{text-decoration:none;color:inherit}
+a.area-card{display:block}
+:focus-visible{outline:2px solid var(--pink2);outline-offset:2px}

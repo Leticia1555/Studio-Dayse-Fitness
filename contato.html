@@ -11,19 +11,19 @@
 <body>
 <div class="app">
 <header>
-  <a class="menu" href="index.html" aria-label="Início">☰</a>
+  <a class="menu" href="index.html" aria-label="Ir para o início">☰</a>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
   <div class="spacer"></div>
-  <button class="iconbtn" type="button" onclick="notify('Você não tem novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
+  <button class="iconbtn" type="button" onclick="notify('Você tem 3 novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
 </header>
 <main>
 <section id="contact" class="page active">
  <div class="contact-hero"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=85" alt="Academia"><div class="contact-headline"><h1>Entre<br>em contato<br>conosco!</h1><div class="pink-swoosh"></div><p>Estamos à disposição para<br>atender você!</p></div></div>
- <div class="contact-grid"><a class="contact-card" href="tel:+5511987654321"><span>♧</span><b>Telefone</b><small>(11) 98765-4321</small></a><a class="contact-card" href="https://wa.me/5511987654321" target="_blank"><span>☏</span><b>WhatsApp</b><small>(11) 98765-4321</small></a><a class="contact-card" href="mailto:contato@studiodaysefitness.com.br"><span>✉</span><b>E-mail</b><small>contato@studiodaysefitness.com.br</small></a><a class="contact-card" href="https://maps.google.com/?q=Av.+Exemplo,+123" target="_blank"><span>♧</span><b>Endereço</b><small>Av. Exemplo, 123<br>Centro - São Paulo/SP</small></a></div>
+ <div class="contact-grid"><a class="contact-card" href="tel:+5511987654321"><span>♧</span><b>Telefone</b><small>(11) 98765-4321</small></a><a class="contact-card" href="https://wa.me/5511987654321" target="_blank" rel="noopener noreferrer"><span>☏</span><b>WhatsApp</b><small>(11) 98765-4321</small></a><a class="contact-card" href="mailto:contato@studiodaysefitness.com.br"><span>✉</span><b>E-mail</b><small>contato@studiodaysefitness.com.br</small></a><a class="contact-card" href="https://maps.google.com/?q=Av.+Exemplo,+123" target="_blank" rel="noopener noreferrer"><span>♧</span><b>Endereço</b><small>Av. Exemplo, 123<br>Centro - São Paulo/SP</small></a></div>
  <div class="social-title"><span></span><h2>Redes Sociais</h2><span></span></div><div class="social-links"><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="YouTube">▶</a><a href="#" aria-label="TikTok">♪</a></div>
- <button class="primary contact-message" onclick="openModal('Enviar mensagem')">➤ &nbsp; Enviar mensagem</button><div class="map-preview" onclick="window.open('https://maps.google.com/?q=Av.+Exemplo,+123','_blank')"><div class="map-art">●</div><div><b>Nossa localização</b><small>Av. Exemplo, 123<br>Centro - São Paulo/SP</small><small class="map-link">Ver no mapa ›</small></div></div>
+ <button class="primary contact-message" onclick="openModal('Enviar mensagem')">➤ &nbsp; Enviar mensagem</button><a class="map-preview" href="https://maps.google.com/?q=Av.+Exemplo,+123" target="_blank" rel="noopener noreferrer"><div class="map-art">●</div><div><b>Nossa localização</b><small>Av. Exemplo, 123<br>Centro - São Paulo/SP</small><small class="map-link">Ver no mapa ›</small></div></a>
 </section>
 </main>
 <footer class="site-footer">
@@ -34,7 +34,7 @@
 <a class="active" href="contato.html"><strong>✉</strong>Contato</a>
 </footer>
 </div>
-<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label>Nome</label><input id="name" placeholder="Seu nome"><label>Detalhes</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
 <script src="script.js" defer></script>
 </body>
 </html>

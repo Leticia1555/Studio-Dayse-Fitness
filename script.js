@@ -12,12 +12,11 @@ function go(id) {
   }
   document.querySelectorAll('.page').forEach(item => item.classList.remove('active'));
   page.classList.add('active');
-  document.querySelectorAll('footer button').forEach(button => button.classList.toggle('active', button.dataset.page === id));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function notify(message) {
   const toast = document.createElement('div');
-  toast.className = 'toast'; toast.textContent = message;
+  toast.className = 'toast'; toast.setAttribute('role','status'); toast.textContent = message;
   document.body.appendChild(toast); setTimeout(() => toast.remove(), 2600);
 }
 function selectDay(day, button) {
@@ -35,6 +34,8 @@ function selectDay(day, button) {
 }
 function scheduleInfo(time, activity) { openModal('Aula de ' + activity); document.getElementById('modalText').textContent = `Horário: ${time}. Consulte a recepção para confirmar a disponibilidade.`; }
 function modalityInfo(name, description) { openModal(name); document.getElementById('modalText').textContent = description; }
-function openModal(title) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalText').textContent = 'Esta é uma demonstração interativa do sistema Studio Dayse Fitness.'; document.getElementById('modal').classList.add('show'); }
+function openModal(title) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalText').textContent = 'Esta é uma demonstração interativa do sistema Studio Dayse Fitness.'; document.getElementById('modal').classList.add('show'); const f = document.getElementById('name'); if (f) f.focus(); }
 function closeModal() { document.getElementById('modal').classList.remove('show'); }
 function submitModal() { const name = document.getElementById('name').value.trim(); if (!name) { notify('Informe seu nome para continuar.'); return; } closeModal(); notify(`Solicitação registrada para ${name}! (modo demonstração)`); document.getElementById('name').value = ''; }
+
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });

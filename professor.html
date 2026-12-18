@@ -11,12 +11,12 @@
 <body>
 <div class="app">
 <header>
-  <a class="menu" href="index.html" aria-label="Início">☰</a>
+  <a class="menu" href="index.html" aria-label="Ir para o início">☰</a>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
   <div class="spacer"></div>
-  <button class="iconbtn" type="button" onclick="notify('Você não tem novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
+  <button class="iconbtn" type="button" onclick="notify('Você tem 3 novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
 </header>
 <main>
 <section id="teacher" class="page active">
@@ -24,24 +24,24 @@
 <div class="stats"><div class="stat"><div class="bigicon">▦</div><small>Minhas turmas hoje</small><b>5 turmas</b></div><div class="stat"><div class="bigicon">♟</div><small>Total de alunos</small><b>62</b></div><div class="stat"><div class="bigicon">✓</div><small>Presenças</small><b>92%</b></div></div>
 <div class="panel"><div class="panel-head"><h2>Minhas Turmas</h2><button class="linkbtn" onclick="notify('Todas as turmas carregadas.')">Ver todas ›</button></div>
 <div class="list">
-<div class="listrow"><span class="em">〰</span><div class="details">Natação – Turma Manhã<small>08:00 às 09:00</small></div><button onclick="openModal('Natação – Turma Manhã')">›</button></div>
-<div class="listrow"><span class="em">🏋</span><div class="details">Hidro – Turma Tarde<small>15:00 às 16:00</small></div><button onclick="openModal('Hidro – Turma Tarde')">›</button></div>
-<div class="listrow"><span class="em">♟</span><div class="details">Pilates – Turma Noite<small>19:00 às 20:00</small></div><button onclick="openModal('Pilates – Turma Noite')">›</button></div>
-<div class="listrow"><span class="em">🥋</span><div class="details">Jiu-Jitsu – Turma Noite<small>20:00 às 21:00</small></div><button onclick="openModal('Jiu-Jitsu – Turma Noite')">›</button></div>
-<div class="listrow"><span class="em">🥊</span><div class="details">Muay-Thai – Turma Noite<small>20:00 às 21:00</small></div><button onclick="openModal('Muay-Thai – Turma Noite')">›</button></div>
+<div class="listrow"><span class="em">〰</span><div class="details">Hidro – Turma Manhã<small>06:00 às 07:00</small></div><button onclick="openModal('Hidro – Turma Manhã')" aria-label="Abrir Hidro – Turma Manhã">›</button></div>
+<div class="listrow"><span class="em">〰</span><div class="details">Natação – Turma Manhã<small>08:00 às 09:00</small></div><button onclick="openModal('Natação – Turma Manhã')" aria-label="Abrir Natação – Turma Manhã">›</button></div>
+<div class="listrow"><span class="em">🧘</span><div class="details">Pilates – Turma Manhã<small>10:00 às 11:00</small></div><button onclick="openModal('Pilates – Turma Manhã')" aria-label="Abrir Pilates – Turma Manhã">›</button></div>
+<div class="listrow"><span class="em">🥊</span><div class="details">Muay-Thai – Turma Noite<small>18:00 às 19:00</small></div><button onclick="openModal('Muay-Thai – Turma Noite')" aria-label="Abrir Muay-Thai – Turma Noite">›</button></div>
+<div class="listrow"><span class="em">🥋</span><div class="details">Jiu-Jitsu – Turma Noite<small>19:00 às 20:00</small></div><button onclick="openModal('Jiu-Jitsu – Turma Noite')" aria-label="Abrir Jiu-Jitsu – Turma Noite">›</button></div>
 </div></div>
 <div class="panel" style="margin-top:15px"><h2>Ações Rápidas</h2><div class="quick"><button onclick="openModal('Registrar presenças')">☑<br>Registrar<br>Presenças</button><button onclick="openModal('Consultar agenda')">▦<br>Consultar<br>Agenda</button><button onclick="openModal('Meus alunos')">♟<br>Ver Meus<br>Alunos</button></div></div>
 </section>
 </main>
 <footer class="site-footer">
-<a class="active" href="index.html"><strong>⌂</strong>Início</a>
+<a href="index.html"><strong>⌂</strong>Início</a>
 <a href="horarios.html"><strong>▦</strong>Horários</a>
 <a href="modalidades.html"><strong>☆</strong>Modalidades</a>
 <a href="sobre.html"><strong>ⓘ</strong>Sobre</a>
 <a href="contato.html"><strong>✉</strong>Contato</a>
 </footer>
 </div>
-<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal"><button class="close" onclick="closeModal()">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label>Nome</label><input id="name" placeholder="Seu nome"><label>Detalhes</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
 <script src="script.js" defer></script>
 </body>
 </html>

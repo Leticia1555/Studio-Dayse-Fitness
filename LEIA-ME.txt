@@ -1,17 +1,27 @@
-STUDIO DAYSE FITNESS — CÓDIGO SEPARADO
+STUDIO DAYSE FITNESS — SITE DEMONSTRATIVO
 
-Arquivos:
-- index.html: estrutura e conteúdo das páginas.
-- styles.css: aparência, cores, layout e responsividade.
-- script.js: navegação, notificações e janelas interativas.
+Páginas:
+- index.html — Início
+- horarios.html — Horários
+- modalidades.html — Modalidades
+- sobre.html — Sobre
+- contato.html — Contato
+- aluno.html — Área do Aluno
+- professor.html — Área do Professor
+- dono.html — Área do Dono
 
-Como usar:
-1. Mantenha os três arquivos na mesma pasta.
-2. Abra o arquivo index.html no navegador.
-3. Para editar o visual, altere styles.css.
-4. Para editar interações, altere script.js.
+Arquivos compartilhados:
+- styles.css — aparência, cores, layout e responsividade
+- script.js — navegação, notificações e janelas interativas
 
-Observação:
-Esta versão é demonstrativa. Login real, banco de dados, cadastros persistentes,
-reservas e pagamentos precisam de um backend para funcionar de verdade.
-As imagens são carregadas do Unsplash e precisam de internet.
+Como visualizar:
+1. Mantenha todos os arquivos na mesma pasta.
+2. Abra index.html no navegador (as imagens vêm do Unsplash e precisam de internet).
+
+Antes de publicar, troque os dados de exemplo:
+- telefone, WhatsApp, e-mail e endereço (contato.html)
+- links das redes sociais (contato.html, hoje apontam para "#")
+- nomes, números e avisos das áreas Aluno, Professor e Dono
+
+Login, cadastro, reservas e pagamentos são apenas demonstração:
+para funcionar de verdade precisam de um backend.
