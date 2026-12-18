@@ -28,3 +28,8 @@ Antes de publicar, troque os dados de exemplo:
 
 Login, cadastro, reservas e pagamentos são apenas demonstração:
 para funcionar de verdade precisam de um backend.
+
+- dono.js — cadastros, valores e relatórios da Área do Dono
+
+ÁREA DO DONO: começa zerada. Os dados ficam salvos só neste navegador/aparelho (localStorage).
+Limpar os dados do navegador apaga tudo. Para vários aparelhos e login de verdade, é preciso um backend.

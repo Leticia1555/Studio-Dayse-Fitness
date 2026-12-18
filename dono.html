@@ -16,26 +16,27 @@
     <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
   <div class="spacer"></div>
-  <button class="iconbtn" type="button" onclick="notifyBell()" aria-label="Notificações"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg><span class="dot">3</span></button>
+  <button class="iconbtn" type="button" onclick="notifyBell()" aria-label="Notificações"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg><span class="dot">0</span></button>
 </header>
 <main>
 <section id="owner" class="page active">
 <div class="welcome"><div class="eyebrow">Área do Dono</div><h1>Olá, Administrador!</h1><p>Aqui você gerencia todo o seu Studio.</p><img src="hero-dono.jpg" alt=""></div>
 <div class="admin-grid">
-<div class="stat"><div class="bigicon">♟</div><small>Alunos</small><b>428</b></div><div class="stat"><div class="bigicon">♟</div><small>Professores</small><b>12</b></div><div class="stat"><div class="bigicon">▦</div><small>Aulas Hoje</small><b>28</b></div><div class="stat"><div class="bigicon">＄</div><small>Receita do Mês</small><b>R$ 24.780</b></div><div class="stat"><div class="bigicon">↗</div><small>Frequência Média</small><b>87%</b></div><div class="stat"><div class="bigicon">🏆</div><small>Metas</small><b>100%</b></div>
+<button type="button" class="stat" data-stat="alunos" onclick="statTap('alunos')"><div class="bigicon">♟</div><small>Alunos</small><b>0</b></button><button type="button" class="stat" data-stat="professores" onclick="statTap('professores')"><div class="bigicon">♟</div><small>Professores</small><b>0</b></button><button type="button" class="stat" data-stat="aulas" onclick="statTap('aulas')"><div class="bigicon">▦</div><small>Aulas Hoje</small><b>0</b></button><button type="button" class="stat" data-stat="receita" onclick="statTap('receita')"><div class="bigicon">＄</div><small>Receita do Mês</small><b>R$ 0,00</b></button><button type="button" class="stat" data-stat="freq" onclick="statTap('freq')"><div class="bigicon">↗</div><small>Frequência Média</small><b>0%</b></button><button type="button" class="stat" data-stat="metas" onclick="statTap('metas')"><div class="bigicon">🏆</div><small>Metas</small><b>0%</b></button>
 </div>
 <div class="panel" id="gestao" style="margin-top:18px"><h2>Gestão do Studio</h2><div class="manage">
-<button onclick="openModal('Cadastrar alunos')"><span>♟＋</span>Cadastrar Alunos <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button onclick="openModal('Gerenciar professores')"><span>♟</span>Gerenciar Professores <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button onclick="openModal('Horários e modalidades')"><span>▦</span>Horários e Modalidades <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button onclick="openModal('Planos e pagamentos')"><span>▣</span>Planos e Pagamentos <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openOwnerSheet('alunos')"><span>♟＋</span>Cadastrar Alunos <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openOwnerSheet('professores')"><span>♟</span>Gerenciar Professores <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openOwnerSheet('horarios')"><span>▦</span>Horários e Modalidades <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openOwnerSheet('planos')"><span>▣</span>Planos e Pagamentos <b style="margin-left:auto;color:var(--pink)">›</b></button>
 <button onclick="location.href='relatorio-dono.html'"><span>↗</span>Relatórios e Estatísticas <b style="margin-left:auto;color:var(--pink)">›</b></button>
-</div><button class="primary wide" style="margin-top:18px" onclick="openModal('Suporte')">♧ &nbsp; Suporte — Precisa de ajuda? Fale conosco!</button></div>
+<button class="danger-btn" onclick="resetOwnerData()"><span>⟲</span>Zerar todos os dados</button></div><button class="primary wide" style="margin-top:18px" onclick="openModal('Suporte')">♧ &nbsp; Suporte — Precisa de ajuda? Fale conosco!</button></div>
 </section>
 </main>
 <footer class="site-footer area-nav" data-area="dono"></footer>
 </div>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
 <script src="script.js" defer></script>
+<script src="dono.js" defer></script>
 </body>
 </html>

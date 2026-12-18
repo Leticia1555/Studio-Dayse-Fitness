@@ -19,6 +19,8 @@ function notify(message) {
   toast.className = 'toast'; toast.setAttribute('role','status'); toast.textContent = message;
   document.body.appendChild(toast); setTimeout(() => toast.remove(), 2600);
 }
+function sdfLoad() { try { return JSON.parse(localStorage.getItem('sdf_data')) || {}; } catch (e) { return {}; } }
+function escHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function selectDay(day, button) {
   document.querySelectorAll('.day-tab').forEach(tab => tab.classList.remove('active'));
   button.classList.add('active');
@@ -30,7 +32,13 @@ function selectDay(day, button) {
     Sex:[['06h00 às 07h00','Hidro'],['08h00 às 09h00','Natação'],['10h00 às 11h00','Pilates'],['18h00 às 19h00','Muay-Thai'],['19h00 às 20h00','Jiu-Jitsu']],
     'Sáb':[['08h00 às 09h00','Natação'],['09h00 às 10h00','Funcional'],['10h00 às 11h00','Pilates'],['11h00 às 12h00','Hidro']]
   };
-  document.getElementById('scheduleList').innerHTML = data[day].map(([time,name]) => `<button class="schedule-row" onclick="scheduleInfo('${time}','${name}')"><span class="clock">◷</span><b>${time}</b><span>${name}</span><i>›</i></button>`).join('');
+  const custom = sdfLoad().classes || [];
+  const t = h => h.replace(':', 'h');
+  const rows = custom.length
+    ? custom.filter(c => c.day === day).sort((a, b) => a.start.localeCompare(b.start)).map(c => [`${t(c.start)} às ${t(c.end)}`, c.modality + (c.teacher ? ' · ' + c.teacher : '')])
+    : data[day];
+  if (!rows.length) { document.getElementById('scheduleList').innerHTML = '<p class="empty-day">Nenhuma aula neste dia.</p>'; return; }
+  document.getElementById('scheduleList').innerHTML = rows.map(([time,name]) => `<button class="schedule-row" data-t="${escHtml(time)}" data-n="${escHtml(name)}" onclick="scheduleInfo(this.dataset.t,this.dataset.n)"><span class="clock">◷</span><b>${time}</b><span>${name}</span><i>›</i></button>`).join('');
 }
 function scheduleInfo(time, activity) { openModal('Aula de ' + activity); document.getElementById('modalText').textContent = `Horário: ${time}. Consulte a recepção para confirmar a disponibilidade.`; }
 function modalityInfo(name, description) { openModal(name); document.getElementById('modalText').textContent = description; }
@@ -80,7 +88,7 @@ function buildMenu() {
       <hr>
       ${nav('user','Meu Perfil','aluno.html')}
       ${act('gear','Configurações',"closeMenu();notify('Configurações (modo demonstração).')")}
-      ${act('bell','Notificações',"closeMenu();notifyBell()",(document.querySelector('header .dot')||{}).textContent||'')}
+      ${act('bell','Notificações',"closeMenu();notifyBell()",((document.querySelector('header .dot')||{}).textContent||'').replace(/^0$/,''))}
       <hr>
       ${act('out','Sair',"closeMenu();notify('Você saiu da conta (modo demonstração).')")}
     </nav>
@@ -95,7 +103,7 @@ function openMenu() { const b = document.querySelector('header .menu'); if (b) b
 function closeMenu() { const b = document.querySelector('header .menu'); if (b) b.setAttribute('aria-expanded','false'); const w = document.getElementById('sideMenu'); if (w) w.classList.remove('open'); document.body.style.overflow = ''; }
 
 // ===== Sino e rodapé das áreas =====
-function notifyBell() { const n = (document.querySelector('header .dot') || {}).textContent || '0'; notify(n === '1' ? 'Você tem 1 nova notificação.' : `Você tem ${n} novas notificações.`); }
+function notifyBell() { const n = (document.querySelector('header .dot') || {}).textContent || '0'; if (n === '0') { notify('Você não tem novas notificações.'); return; } notify(n === '1' ? 'Você tem 1 nova notificação.' : `Você tem ${n} novas notificações.`); }
 const AREA_NAV = {
   aluno: [['home','Início','aluno.html'],['cal','Minhas Aulas','horarios.html'],['chart','Minha Evolução',"notify('Minha evolução (modo demonstração).')"],['user','Meu Perfil',"notify('Perfil (modo demonstração).')"]],
   professor: [['home','Início','professor.html'],['cal','Agenda','horarios.html'],['chart','Relatórios','relatorio-professor.html'],['user','Meu Perfil',"notify('Perfil (modo demonstração).')"]],
@@ -112,3 +120,7 @@ function buildAreaNav() {
 }
 window.addEventListener('hashchange', buildAreaNav);
 buildAreaNav();
+
+// Sino sem notificações: esconde a bolinha. Horários: usa as aulas do dono, se houver.
+document.querySelectorAll('header .dot').forEach(d => { if (d.textContent.trim() === '0') d.style.display = 'none'; });
+if (document.getElementById('scheduleList') && (sdfLoad().classes || []).length) selectDay('Seg', document.querySelector('.day-tab'));
