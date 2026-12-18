@@ -845,3 +845,61 @@ footer {
 a.area-card,a.map-preview{text-decoration:none;color:inherit}
 a.area-card{display:block}
 :focus-visible{outline:2px solid var(--pink2);outline-offset:2px}
+
+/* Menu lateral */
+header .menu{cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+/* ===== Menu lateral ===== */
+.side-wrap{position:fixed;inset:0;z-index:50;visibility:hidden;pointer-events:none}
+.side-wrap.open{visibility:visible;pointer-events:auto}
+.side-backdrop{position:absolute;inset:0;background:#000a;backdrop-filter:blur(3px);opacity:0;transition:opacity .25s}
+.side-wrap.open .side-backdrop{opacity:1}
+.side-drawer{position:absolute;top:0;left:0;bottom:0;width:min(74vw,360px);overflow-y:auto;display:flex;flex-direction:column;
+ background:radial-gradient(ellipse at 0 100%,#5a0a33 0,transparent 45%),linear-gradient(160deg,#16050f 0,#09090c 28%,#09090c 100%);
+ border-right:1px solid #f20b7040;box-shadow:8px 0 40px #000c;transform:translateX(-100%);transition:transform .28s ease;padding:calc(18px + env(safe-area-inset-top)) 16px 18px}
+.side-wrap.open .side-drawer{transform:none}
+.side-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:12px;z-index:3;width:38px;height:38px;border:0;background:none;color:#fff;font-size:34px;line-height:1}
+.side-top{position:relative;min-height:230px}
+.side-photo{position:absolute;right:-16px;top:-8px;height:215px;width:auto;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent),linear-gradient(#000 80%,transparent);mask-composite:intersect}
+.side-brand{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.side-brand .logo{width:54px;height:54px;flex:none;font-size:18px}
+.side-brand .brandname{font-size:13px;line-height:1.1}
+.side-user{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin-top:26px;max-width:75%}
+.side-avatar{width:52px;height:52px;flex:none;border:2px solid var(--pink);border-radius:50%;display:grid;place-items:center}
+.side-avatar svg{width:30px;height:30px}
+.side-user b{display:block;font-size:18px}
+.side-user small{font-size:12px;line-height:1.25;color:#eee}
+.side-nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.side-nav hr{border:0;height:2px;background:var(--pink);margin:10px 0;opacity:.9}
+.side-item{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 12px;border-radius:16px;color:#fff;text-decoration:none;font-size:17px}
+.side-item svg{width:26px;height:26px;flex:none}
+.side-item span{flex:1}
+.side-item .side-chev{display:flex;font-style:normal}.side-item .side-chev svg{width:18px;height:18px}
+.side-item.active{background:var(--pink);font-weight:700;box-shadow:0 6px 20px #f20b7055}
+.side-item:not(.active):hover{background:#ffffff0f}
+.side-badge{font-style:normal;font-size:13px;font-weight:700;min-width:24px;height:24px;border-radius:12px;background:var(--pink);display:grid;place-items:center;margin-right:4px}
+.side-foot{margin-top:auto;padding-top:22px;text-align:center}
+.side-slogan{font-family:cursive;font-style:italic;font-size:21px;line-height:1.15;margin:0 0 14px}
+.side-slogan span{color:var(--pink)}
+.side-foot .social-links{gap:14px}.side-foot .social-links a{width:38px;height:38px;font-size:19px}
+@media(prefers-reduced-motion:reduce){.side-drawer,.side-backdrop{transition:none}}
+.side-user{max-width:68%}
+
+/* ===== Áreas (aluno / professor / dono) como no modelo ===== */
+.welcome img{opacity:1;width:46%;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.stats,.admin-grid{grid-template-columns:repeat(3,1fr)!important;gap:8px}
+.admin-grid{margin-bottom:0}
+.stats .stat:last-child{grid-column:auto!important}
+.stat{padding:12px 6px}.stat small{font-size:12px}.stat b{font-size:clamp(17px,5vw,24px)}
+.area-nav a strong{display:block;line-height:0;margin-bottom:3px}
+.area-nav a strong svg,.site-footer a strong svg{width:24px;height:24px}
+.bars{display:grid;gap:12px}
+.bar-row{display:grid;grid-template-columns:78px 1fr 74px;align-items:center;gap:10px;font-size:14px}
+.bar-track{height:12px;border-radius:8px;background:#ffffff14;overflow:hidden}
+.bar-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--pink2))}
+.bar-row b{text-align:right;font-size:13px}
+.demo-note{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 6px}
+
+.welcome h1{font-size:clamp(24px,7vw,36px)}
+.welcome h1,.welcome p,.welcome .tagline{max-width:60%}
+.welcome img{width:42%}
+.stat b{white-space:nowrap;font-size:clamp(15px,4.6vw,22px)}

@@ -9,6 +9,9 @@ Páginas:
 - aluno.html — Área do Aluno
 - professor.html — Área do Professor
 - dono.html — Área do Dono
+- relatorio-professor.html — Relatórios do Professor
+- relatorio-dono.html — Relatórios do Dono
+- menu-atleta.jpg, hero-aluna.jpg, hero-professor.jpg, hero-dono.jpg — imagens do menu e das áreas
 
 Arquivos compartilhados:
 - styles.css — aparência, cores, layout e responsividade

@@ -11,12 +11,12 @@
 <body>
 <div class="app">
 <header>
-  <a class="menu" href="index.html" aria-label="Ir para o início">☰</a>
+  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
   <div class="spacer"></div>
-  <button class="iconbtn" type="button" onclick="notify('Você tem 3 novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
+  <button class="iconbtn" type="button" onclick="notifyBell()" aria-label="Notificações"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg><span class="dot">3</span></button>
 </header>
 <main>
 <section id="home" class="page active">

@@ -38,4 +38,77 @@ function openModal(title) { document.getElementById('modalTitle').textContent = 
 function closeModal() { document.getElementById('modal').classList.remove('show'); }
 function submitModal() { const name = document.getElementById('name').value.trim(); if (!name) { notify('Informe seu nome para continuar.'); return; } closeModal(); notify(`Solicitação registrada para ${name}! (modo demonstração)`); document.getElementById('name').value = ''; }
 
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeModal(); closeMenu(); } });
+
+// ===== Menu lateral =====
+const MENU_ICONS = {
+  chart:'<path d="M4 20h16"/><path d="M6 16v-4M11 16V8M16 16v-6M20 7l-5 3-4-4-5 4"/>',
+  flame:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 2 2-.5-3 0-6 1-8z"/>',
+  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
+  dumb:'<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+  phone:'<path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 5.3 5.3l1.4-2.2L19 14.5V18a2 2 0 0 1-2 2A14 14 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.700 2 7.500 6z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 14a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.900-.3 1.700 1.700 0 0 0-1 1.500V20a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.900.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.900 1.700 1.700 0 0 0-1.500-1H4a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.900l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.900.3H10a1.700 1.700 0 0 0 1-1.500V4a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.900-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.100a1.700 1.700 0 0 0-.3 1.900V10a1.700 1.700 0 0 0 1.500 1H20a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/>',
+  bell:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/>',
+  out:'<path d="M10 4H5.500A1.500 1.500 0 0 0 4 5.500v13A1.500 1.500 0 0 0 5.500 20H10"/><path d="M9 12h11M16.500 8.500 20 12l-3.500 3.500"/>',
+  chev:'<path d="m9 5 7 7-7 7"/>'
+};
+function menuIcon(n){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICONS[n]}</svg>`; }
+function menuItem(icon, label, attrs, badge) {
+  return `<a ${attrs}>${menuIcon(icon)}<span>${label}</span>${badge ? `<em class="side-badge">${badge}</em>` : ''}<i class="side-chev">${menuIcon('chev')}</i></a>`;
+}
+function buildMenu() {
+  if (document.getElementById('sideMenu')) return;
+  const current = location.pathname.split('/').pop() || 'index.html';
+  const nav = (icon, label, file) => menuItem(icon, label, `class="side-item${current === file ? ' active" aria-current="page' : ''}" href="${file}"`);
+  const act = (icon, label, fn, badge) => menuItem(icon, label, `class="side-item" href="#" onclick="event.preventDefault();${fn}"`, badge);
+  const wrap = document.createElement('div');
+  wrap.id = 'sideMenu'; wrap.className = 'side-wrap';
+  wrap.innerHTML = `
+  <div class="side-backdrop" onclick="closeMenu()"></div>
+  <aside class="side-drawer" role="dialog" aria-modal="true" aria-label="Menu principal">
+    <button class="side-close" type="button" onclick="closeMenu()" aria-label="Fechar menu">×</button>
+    <div class="side-top">
+      <img class="side-photo" src="menu-atleta.jpg" alt="">
+      <div class="side-brand"><div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div></div>
+      <div class="side-user"><div class="side-avatar">${menuIcon('user')}</div><div><b>Olá, Aluna!</b><small>Bem-vinda ao seu<br>Studio Dayse Fitness!</small></div></div>
+    </div>
+    <nav class="side-nav">
+      ${nav('home','Início','index.html')}${nav('cal','Horários','horarios.html')}${nav('dumb','Modalidades','modalidades.html')}${nav('info','Sobre','sobre.html')}${nav('phone','Contato','contato.html')}
+      <hr>
+      ${nav('user','Meu Perfil','aluno.html')}
+      ${act('gear','Configurações',"closeMenu();notify('Configurações (modo demonstração).')")}
+      ${act('bell','Notificações',"closeMenu();notifyBell()",(document.querySelector('header .dot')||{}).textContent||'')}
+      <hr>
+      ${act('out','Sair',"closeMenu();notify('Você saiu da conta (modo demonstração).')")}
+    </nav>
+    <div class="side-foot">
+      <p class="side-slogan">Cuidar de você,<br><span>é o nosso propósito!</span></p>
+      <div class="social-links"><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="YouTube">▶</a><a href="#" aria-label="TikTok">♪</a></div>
+    </div>
+  </aside>`;
+  document.body.appendChild(wrap);
+}
+function openMenu() { const b = document.querySelector('header .menu'); if (b) b.setAttribute('aria-expanded','true'); buildMenu(); const w = document.getElementById('sideMenu'); w.classList.add('open'); document.body.style.overflow = 'hidden'; w.querySelector('.side-close').focus(); }
+function closeMenu() { const b = document.querySelector('header .menu'); if (b) b.setAttribute('aria-expanded','false'); const w = document.getElementById('sideMenu'); if (w) w.classList.remove('open'); document.body.style.overflow = ''; }
+
+// ===== Sino e rodapé das áreas =====
+function notifyBell() { const n = (document.querySelector('header .dot') || {}).textContent || '0'; notify(n === '1' ? 'Você tem 1 nova notificação.' : `Você tem ${n} novas notificações.`); }
+const AREA_NAV = {
+  aluno: [['home','Início','aluno.html'],['cal','Minhas Aulas','horarios.html'],['chart','Minha Evolução',"notify('Minha evolução (modo demonstração).')"],['user','Meu Perfil',"notify('Perfil (modo demonstração).')"]],
+  professor: [['home','Início','professor.html'],['cal','Agenda','horarios.html'],['chart','Relatórios','relatorio-professor.html'],['user','Meu Perfil',"notify('Perfil (modo demonstração).')"]],
+  dono: [['home','Início','dono.html'],['gear','Gestão','dono.html#gestao'],['chart','Relatórios','relatorio-dono.html'],['user','Perfil',"notify('Perfil (modo demonstração).')"]]
+};
+function buildAreaNav() {
+  const el = document.querySelector('.area-nav'); if (!el) return;
+  const cur = location.pathname.split('/').pop() || 'index.html';
+  el.innerHTML = AREA_NAV[el.dataset.area].map(([ic, label, to]) => {
+    const link = /\.html/.test(to);
+    const active = link && to === cur && !to.includes('#') && !(to === 'dono.html' && location.hash === '#gestao') || (to === 'dono.html#gestao' && cur === 'dono.html' && location.hash === '#gestao');
+    return `<a${link ? ` href="${to}"` : ` href="#" onclick="event.preventDefault();${to}"`}${active ? ' class="active" aria-current="page"' : ''}><strong>${menuIcon(ic)}</strong>${label}</a>`;
+  }).join('');
+}
+window.addEventListener('hashchange', buildAreaNav);
+buildAreaNav();

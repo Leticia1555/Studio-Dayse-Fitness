@@ -11,16 +11,16 @@
 <body>
 <div class="app">
 <header>
-  <a class="menu" href="index.html" aria-label="Ir para o início">☰</a>
+  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
   <div class="spacer"></div>
-  <button class="iconbtn" type="button" onclick="notify('Você tem 3 novas notificações.')" aria-label="Notificações">♧<span class="dot">3</span></button>
+  <button class="iconbtn" type="button" onclick="notifyBell()" aria-label="Notificações"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg><span class="dot">2</span></button>
 </header>
 <main>
 <section id="student" class="page active">
-<div class="welcome"><div class="eyebrow">Área do Aluno</div><h1>Olá, Maria!</h1><p>Que bom ter você aqui!</p><div class="tagline">Cuide do seu corpo,<br>conquiste seus objetivos!</div><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=700&q=80" alt=""></div>
+<div class="welcome"><div class="eyebrow">Área do Aluno</div><h1>Olá, Maria!</h1><p>Que bom ter você aqui!</p><div class="tagline">Cuide do seu corpo,<br>conquiste seus objetivos!</div><img src="hero-aluna.jpg" alt=""></div>
 <div class="stats"><div class="stat"><div class="bigicon">▦</div><small>Próxima aula · Hoje, 19h</small><b>Jiu-Jitsu</b></div><div class="stat"><div class="bigicon">★</div><small>Sua frequência</small><b>78%</b></div><div class="stat"><div class="bigicon">♨</div><small>Seu progresso</small><b>+12%</b></div></div>
 <button class="primary wide" onclick="openModal('Reservar aula')">▦ &nbsp; Reservar Aula　 →</button>
 <div class="panel"><div class="panel-head"><h2>Minhas Modalidades</h2><button class="linkbtn" onclick="notify('Exibindo todas as modalidades.')">Ver todas ›</button></div><div class="mini-activities">
@@ -32,13 +32,7 @@
 <div class="notice"><b>◉ Avisos do Studio</b><p>Aula de natação será excepcionalmente adiada para amanhã.</p><small>23/04/2025</small></div></div>
 </section>
 </main>
-<footer class="site-footer">
-<a href="index.html"><strong>⌂</strong>Início</a>
-<a href="horarios.html"><strong>▦</strong>Horários</a>
-<a href="modalidades.html"><strong>☆</strong>Modalidades</a>
-<a href="sobre.html"><strong>ⓘ</strong>Sobre</a>
-<a href="contato.html"><strong>✉</strong>Contato</a>
-</footer>
+<footer class="site-footer area-nav" data-area="aluno"></footer>
 </div>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
 <script src="script.js" defer></script>
