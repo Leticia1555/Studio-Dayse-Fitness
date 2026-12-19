@@ -90,8 +90,8 @@ const CFG = {
   students: { key: 'students', title: 'Alunos', add: 'Novo aluno', empty: 'Nenhum aluno cadastrado ainda.',
     fields: [
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
-      { n: 'email', l: 'E-mail (login do aluno)', t: 'email', req: 1 },
-      { n: 'password', l: 'Senha de acesso', t: 'password' },
+      { n: 'email', l: 'E-mail de login (opcional)', t: 'email' },
+      { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') },
       { n: 'plan', l: 'Plano', t: 'select', options: d => opt(d.plans.map(p => p.name), 'Sem plano') }],
@@ -99,8 +99,8 @@ const CFG = {
   teachers: { key: 'teachers', title: 'Professores', add: 'Novo professor', empty: 'Nenhum professor cadastrado ainda.',
     fields: [
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
-      { n: 'email', l: 'E-mail (login do professor)', t: 'email', req: 1 },
-      { n: 'password', l: 'Senha de acesso', t: 'password' },
+      { n: 'email', l: 'E-mail de login (opcional)', t: 'email' },
+      { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') }],
     item: (x) => [x.name, [x.email, x.modality].filter(Boolean).join(' · ')] },
@@ -143,7 +143,7 @@ function sectionHtml(cfg, d) {
     const v = cur ? cur[f.n] : (f.def ? f.def() : '');
     if (f.t === 'select') return `<label>${f.l}<select name="${f.n}"${f.req ? ' required' : ''}>${f.options(d).map(([val, lab]) => `<option value="${esc(val)}"${String(val) === String(v ?? '') ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>`;
     if (f.t === 'checkbox') return `<label class="check"><input type="checkbox" name="${f.n}"${v ? ' checked' : ''}> ${f.l}</label>`;
-    if (f.t === 'password') return `<label>${f.l}<input name="${f.n}" type="password" autocomplete="new-password" minlength="6"${cur ? ' placeholder="Deixe em branco para manter"' : ' placeholder="Mínimo 6 caracteres" required'}></label>`;
+    if (f.t === 'password') return `<label>${f.l}<input name="${f.n}" type="password" autocomplete="new-password" minlength="6"${cur ? ' placeholder="Deixe em branco para manter"' : ' placeholder="Mínimo 6 caracteres"'}></label>`;
     return `<label>${f.l}<input name="${f.n}" type="${f.t}" value="${esc(v)}"${f.req ? ' required' : ''}${f.step ? ` step="${f.step}"` : ''}${f.min ? ` min="${f.min}"` : ''}></label>`;
   }).join('');
   return `<h3>${cfg.title} <span class="count">${list.length}</span></h3><div class="items">${rows}</div>
@@ -159,13 +159,18 @@ function openOwnerSheet(which) {
       const key = e.target.dataset.form, cfg = CFG[key]; if (!cfg) return;
       const d = loadData(), fd = new FormData(e.target), item = {};
       for (const f of cfg.fields) {
-        if (f.t === 'password') { const pw = String(fd.get(f.n) || ''); if (pw) { if (pw.length < 6) { notify('A senha precisa ter pelo menos 6 caracteres.'); return; } item.salt = uid(); item.hash = sdfHash(pw, item.salt); } else if (!editing[key]) { notify('Defina uma senha de acesso.'); return; } continue; }
+        if (f.t === 'password') { const pw = String(fd.get(f.n) || ''); if (pw) { if (pw.length < 6) { notify('A senha precisa ter pelo menos 6 caracteres.'); return; } item.salt = uid(); item.hash = sdfHash(pw, item.salt); } continue; }
         if (f.t === 'checkbox') item[f.n] = fd.has(f.n);
         else if (f.t === 'number') item[f.n] = Number(fd.get(f.n)) || 0;
         else item[f.n] = String(fd.get(f.n) || '').trim();
         if (f.req && f.t !== 'number' && !item[f.n]) { notify(`Preencha: ${f.l}.`); return; }
       }
-      if (item.email !== undefined) { item.email = item.email.toLowerCase(); const ow = sdfOwner(); if ([...d.students, ...d.teachers].some(x => x.email === item.email && x.id !== editing[key]) || (ow && ow.email === item.email)) { notify('Esse e-mail já está em uso.'); return; } }
+      if (item.email !== undefined) {
+        const prev = editing[key] ? d[key].find(x => x.id === editing[key]) : null, hasHash = item.hash || (prev && prev.hash);
+        if (item.email && !hasHash) { notify('Defina uma senha para esse e-mail de login.'); return; }
+        if (!item.email && item.hash) { notify('Informe o e-mail de login ou deixe a senha em branco.'); return; }
+      }
+      if (item.email) { item.email = item.email.toLowerCase(); const ow = sdfOwner(); if ([...d.students, ...d.teachers].some(x => x.email === item.email && x.id !== editing[key]) || (ow && ow.email === item.email)) { notify('Esse e-mail já está em uso.'); return; } }
       if (key === 'classes' && item.end <= item.start) { notify('O fim da aula precisa ser depois do início.'); return; }
       if (editing[key]) { const i = d[key].findIndex(x => x.id === editing[key]); if (i >= 0) d[key][i] = Object.assign({}, d[key][i], item); }
       else d[key].push(Object.assign({ id: uid() }, item));
