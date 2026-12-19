@@ -30,6 +30,7 @@ Login, cadastro, reservas e pagamentos são apenas demonstração:
 para funcionar de verdade precisam de um backend.
 
 - dono.js — cadastros, valores e relatórios da Área do Dono
+- professor.js — turmas, chamada de presença e relatórios da Área do Professor (usa os cadastros do dono)
 
 ÁREA DO DONO: começa zerada. Os dados ficam salvos só neste navegador/aparelho (localStorage).
 Limpar os dados do navegador apaga tudo. Para vários aparelhos e login de verdade, é preciso um backend.

@@ -16,18 +16,22 @@
     <div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
   <div class="spacer"></div>
-  <button class="iconbtn" type="button" onclick="notifyBell()" aria-label="Notificações"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg><span class="dot">1</span></button>
+  <button class="iconbtn" type="button" onclick="notifyBell()" aria-label="Notificações"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg><span class="dot">0</span></button>
 </header>
 <main>
 <section class="page active">
-<div class="welcome"><div class="eyebrow">Área do Professor</div><h1>Relatórios</h1><p>Acompanhe a presença e o tamanho das suas turmas.</p><img src="hero-professor.jpg" alt=""></div>
-<div class="stats"><div class="stat"><div class="bigicon">✓</div><small>Presenças</small><b>92%</b></div><div class="stat"><div class="bigicon">♟</div><small>Total de alunos</small><b>62</b></div><div class="stat"><div class="bigicon">▦</div><small>Turmas hoje</small><b>5</b></div></div><div class="panel"><h2>Presença por turma</h2><div class="bars"><div class="bar-row"><span>Hidro</span><div class="bar-track"><i style="width:94%"></i></div><b>94%</b></div><div class="bar-row"><span>Natação</span><div class="bar-track"><i style="width:91%"></i></div><b>91%</b></div><div class="bar-row"><span>Pilates</span><div class="bar-track"><i style="width:95%"></i></div><b>95%</b></div><div class="bar-row"><span>Muay-Thai</span><div class="bar-track"><i style="width:88%"></i></div><b>88%</b></div><div class="bar-row"><span>Jiu-Jitsu</span><div class="bar-track"><i style="width:92%"></i></div><b>92%</b></div></div></div><div class="panel" style="margin-top:15px"><h2>Alunos por turma</h2><div class="bars"><div class="bar-row"><span>Natação</span><div class="bar-track"><i style="width:100%"></i></div><b>15</b></div><div class="bar-row"><span>Hidro</span><div class="bar-track"><i style="width:93%"></i></div><b>14</b></div><div class="bar-row"><span>Muay-Thai</span><div class="bar-track"><i style="width:80%"></i></div><b>12</b></div><div class="bar-row"><span>Jiu-Jitsu</span><div class="bar-track"><i style="width:73%"></i></div><b>11</b></div><div class="bar-row"><span>Pilates</span><div class="bar-track"><i style="width:67%"></i></div><b>10</b></div></div></div>
-<p class="demo-note">Dados de exemplo — ainda sem banco de dados.</p>
+<div class="welcome"><div class="eyebrow">Área do Professor</div><h1>Relatórios</h1><p>Acompanhe a presença das suas turmas.</p><img src="hero-professor.jpg" alt=""></div>
+<div class="stats"><div class="stat" data-pstat="presencas"><div class="bigicon">✓</div><small>Presenças</small><b>0%</b></div><div class="stat" data-pstat="alunos"><div class="bigicon">♟</div><small>Total de alunos</small><b>0</b></div><div class="stat" data-pstat="turmas"><div class="bigicon">▦</div><small>Turmas hoje</small><b>0</b></div></div>
+<div class="panel"><h2>Presença por turma</h2><div id="repPresence"></div></div>
+<div class="panel" style="margin-top:15px"><h2>Alunos por modalidade</h2><div id="repStudents"></div></div>
+<p class="demo-note">Os dados vêm das chamadas e dos cadastros e ficam salvos neste aparelho.</p>
 </section>
 </main>
 <footer class="site-footer area-nav" data-area="professor"></footer>
 </div>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
 <script src="script.js" defer></script>
+<script src="dono.js" defer></script>
+<script src="professor.js" defer></script>
 </body>
 </html>

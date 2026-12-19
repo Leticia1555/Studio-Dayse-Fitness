@@ -13,7 +13,7 @@ const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(
 const fmtDate = iso => iso ? iso.split('-').reverse().join('/') : '';
 
 function loadData() {
-  const d = Object.assign({ students: [], teachers: [], classes: [], plans: [], payments: [] }, sdfLoad());
+  const d = Object.assign({ students: [], teachers: [], classes: [], plans: [], payments: [], attendance: [] }, sdfLoad());
   d.stats = Object.assign({ freq: 0, goal: 0 }, d.stats);
   return d;
 }
@@ -59,7 +59,7 @@ function editValue(k) {
 }
 
 // ---------- Janela (sheet) ----------
-let sheetSubmit = null, sheetRender = null;
+let sheetSubmit = null, sheetRender = null, sheetChange = null;
 function ensureSheet() {
   if (document.getElementById('sheet')) return;
   const w = document.createElement('div');
@@ -67,12 +67,13 @@ function ensureSheet() {
   w.innerHTML = `<div class="sheet-backdrop" onclick="closeSheet()"></div><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle"></h2><button type="button" class="sheet-close" onclick="closeSheet()" aria-label="Fechar">×</button></header><div class="sheet-body" id="sheetBody"></div></section>`;
   document.body.appendChild(w);
   w.addEventListener('submit', e => { if (sheetSubmit) sheetSubmit(e); });
+  w.addEventListener('change', e => { if (sheetChange) sheetChange(e); });
   w.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && sheetClick) sheetClick(b); });
 }
 let sheetClick = null;
-function openSheet(title, render, onSubmit, onClick) {
+function openSheet(title, render, onSubmit, onClick, onChange) {
   ensureSheet();
-  sheetRender = render; sheetSubmit = onSubmit || null; sheetClick = onClick || null;
+  sheetRender = render; sheetSubmit = onSubmit || null; sheetClick = onClick || null; sheetChange = onChange || null;
   document.getElementById('sheetTitle').textContent = title;
   document.getElementById('sheetBody').innerHTML = render();
   document.getElementById('sheet').classList.add('open');
@@ -169,7 +170,8 @@ function openOwnerSheet(which) {
         const extra = k === 'students' ? ' Os pagamentos dele também serão excluídos.' : '';
         if (!confirm('Excluir este registro?' + extra)) return;
         d[k] = d[k].filter(x => x.id !== id);
-        if (k === 'students') d.payments = d.payments.filter(p => p.studentId !== id);
+        if (k === 'students') { d.payments = d.payments.filter(p => p.studentId !== id); d.attendance = (d.attendance || []).filter(a => a.studentId !== id); }
+        if (k === 'classes') d.attendance = (d.attendance || []).filter(a => a.classId !== id);
         if (editing[k] === id) editing[k] = null;
         saveData(d); rerenderSheet(); renderDashboard();
       }
@@ -178,7 +180,7 @@ function openOwnerSheet(which) {
 function resetOwnerData() {
   if (!confirm('Zerar TODOS os dados (alunos, professores, aulas, planos, pagamentos e valores)? Isso não pode ser desfeito.')) return;
   try { localStorage.removeItem(SDF_KEY); } catch (e) {}
-  renderDashboard(); renderReport(); notify('Tudo zerado.');
+  renderDashboard(); renderReport(); if (typeof renderProfessor === 'function') renderProfessor(); notify('Tudo zerado.');
 }
 
 // ---------- Relatórios ----------

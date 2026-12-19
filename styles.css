@@ -937,3 +937,6 @@ button.stat{font:inherit;color:inherit;cursor:pointer}
 .bars.wide .bar-row{grid-template-columns:44px 1fr 104px}
 .pay-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff14}.pay-line:last-child{border:0}
 .empty-day{text-align:center;color:var(--muted);padding:26px 0}
+
+.bars.mid .bar-row{grid-template-columns:112px 1fr 48px}
+.sheet .item small:only-child{white-space:nowrap}
