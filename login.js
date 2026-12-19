@@ -18,6 +18,7 @@ function render() {
     '<label>Senha<input name="pw" type="password" required minlength="' + (setup ? 6 : 1) + '" autocomplete="' + (setup ? 'new-password' : 'current-password') + '"></label>' +
     (setup ? '<label>Repita a senha<input name="pw2" type="password" required minlength="6" autocomplete="new-password"></label>' : '') +
     '<div class="sheet-btns"><button class="primary" type="submit">' + (setup ? 'Criar acesso do dono' : 'Entrar') + '</button></div>';
+  if (role === 'dono' && SDF_TEST_MODE) { form.insertAdjacentHTML('beforeend', '<button type="button" class="ghost" id="testBtn" style="margin-top:6px;padding:12px">Entrar sem senha (modo teste)</button>'); document.getElementById('testBtn').onclick = () => { sdfTestOwner(); go('dono', 'owner'); }; }
   hint.textContent = setup ? 'Defina o e-mail e a senha do dono. Com eles você cadastra alunos e professores.'
     : role === 'dono' ? 'Esqueceu a senha do dono? Nesta versão não há recuperação.'
     : 'Seu acesso é criado pelo dono do Studio. Esqueceu a senha? Peça para o dono redefinir.';
