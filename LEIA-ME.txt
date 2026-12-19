@@ -29,8 +29,17 @@ Antes de publicar, troque os dados de exemplo:
 Login, cadastro, reservas e pagamentos são apenas demonstração:
 para funcionar de verdade precisam de um backend.
 
-- dono.js — cadastros, valores e relatórios da Área do Dono
-- professor.js — turmas, chamada de presença e relatórios da Área do Professor (usa os cadastros do dono)
+- dono.js — cadastros, valores, relatórios e perfil (compartilhado pelas três áreas)
+- professor.js — turmas, chamada de presença e relatórios da Área do Professor
+- aluno.js — reservas, evolução e avisos da Área do Aluno
+- login.html / login.js — entrada das três áreas
 
 ÁREA DO DONO: começa zerada. Os dados ficam salvos só neste navegador/aparelho (localStorage).
 Limpar os dados do navegador apaga tudo. Para vários aparelhos e login de verdade, é preciso um backend.
+
+LOGIN
+- Dono: no primeiro acesso, crie e-mail e senha em login.html (aba Dono).
+- Aluno e professor: o dono cadastra e-mail e senha na Área do Dono; para redefinir a senha, basta editar o cadastro.
+- AVISO: o login só existe no navegador (senhas guardadas como hash, no próprio aparelho). Serve para organizar o uso,
+  mas NÃO protege dados de verdade, e cada aparelho tem seus próprios dados.
+  Para alunos e professores entrarem pelo celular deles com os dados do dono, é preciso um backend.

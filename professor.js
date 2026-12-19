@@ -1,8 +1,6 @@
 // ===== Área do Professor: usa os cadastros feitos pelo dono (dono.js) =====
-const PROF_KEY = 'sdf_prof_id';
 const EMOJI = { 'Hidro': '〰', 'Natação': '〰', 'Pilates': '🧘', 'Jiu-Jitsu': '🥋', 'Muay-Thai': '🥊', 'Funcional': '🏋', 'Musculação': '🏋' };
-const getProfId = () => { try { return localStorage.getItem(PROF_KEY) || ''; } catch (e) { return ''; } };
-const setProfId = id => { try { localStorage.setItem(PROF_KEY, id); } catch (e) {} };
+const getProfId = () => { const s = sdfSession(); return s && s.role === 'professor' ? s.id : ''; };
 const byTime = (a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start.localeCompare(b.start);
 
 function profCtx() {
@@ -26,23 +24,15 @@ function renderProfessor() {
   set('alunos', c.students.length);
   set('presencas', c.rate(c.recs) + '%');
   document.getElementById('profName').textContent = c.t ? `Olá, ${c.t.name.split(' ')[0]}!` : 'Olá, Professor!';
-  document.getElementById('profSub').textContent = c.t ? 'Bem-vindo à sua área, professor!' : 'Escolha quem é você para começar.';
-  const sw = document.getElementById('profSwitch'); sw.style.display = c.d.teachers.length ? '' : 'none'; sw.textContent = c.t ? 'Trocar professor ›' : 'Escolher meu perfil ›';
-  if (!c.d.teachers.length) el.innerHTML = '<p class="empty">Nenhum professor cadastrado ainda. Peça ao dono para cadastrar você na Área do Dono.</p>';
-  else if (!c.t) el.innerHTML = '<p class="empty">Toque em "Escolher meu perfil" para ver suas turmas.</p>';
+  document.getElementById('profSub').textContent = c.t ? 'Bem-vindo à sua área, professor!' : 'Faça login para começar.';
+  if (!c.t) el.innerHTML = '<p class="empty">Faça login para ver suas turmas.</p>';
   else if (!today.length) el.innerHTML = '<p class="empty">Você não tem aulas hoje. Toque em "Ver todas" para ver a semana.</p>';
   else el.innerHTML = today.map(x => `<div class="listrow"><span class="em">${EMOJI[x.modality] || '•'}</span><div class="details">${esc(x.modality)}<small>${x.start} às ${x.end}</small></div><button type="button" onclick="openAttendance('${x.id}')" aria-label="Registrar presença de ${esc(x.modality)}">›</button></div>`).join('');
 }
 
-function chooseProfile() {
-  openSheet('Quem é você?', () => {
-    const d = loadData();
-    return d.teachers.length ? '<div class="items">' + d.teachers.map(t => `<div class="item${t.id === getProfId() ? ' editing' : ''}"><div><b>${esc(t.name)}</b><small>${esc(t.modality)}</small></div><div class="item-actions"><button type="button" data-act="pick" data-id="${t.id}">Sou eu</button></div></div>`).join('') + '</div>' : '<p class="empty">Nenhum professor cadastrado ainda.</p>';
-  }, null, b => { if (b.dataset.act === 'pick') { setProfId(b.dataset.id); closeSheet(); renderProfessor(); notify('Perfil selecionado.'); } });
-}
 function needProfile() {
   const c = profCtx();
-  if (!c.t) { notify(c.d.teachers.length ? 'Escolha seu perfil primeiro.' : 'Nenhum professor cadastrado ainda.'); if (c.d.teachers.length) chooseProfile(); return null; }
+  if (!c.t) { notify('Faça login novamente.'); return null; }
   return c;
 }
 
@@ -105,7 +95,7 @@ function renderProfReport() {
   const set = (k, v) => { const e = document.querySelector(`[data-pstat="${k}"] b`); if (e) e.textContent = v; };
   set('presencas', c.rate(c.recs) + '%'); set('alunos', c.students.length); set('turmas', todayClasses(c).length);
   const rep = document.getElementById('repPresence'), st = document.getElementById('repStudents');
-  if (!c.t) { const m = '<p class="empty">' + (c.d.teachers.length ? 'Escolha seu perfil na tela inicial do professor.' : 'Nenhum professor cadastrado ainda.') + '</p>'; rep.innerHTML = m; st.innerHTML = m; return; }
+  if (!c.t) { const m = '<p class="empty">' + 'Faça login novamente.' + '</p>'; rep.innerHTML = m; st.innerHTML = m; return; }
   if (!c.classes.length) { const m = '<p class="empty">Você ainda não tem aulas cadastradas.</p>'; rep.innerHTML = m; st.innerHTML = m; return; }
   const bars = rows => '<div class="bars mid">' + rows.map(([n, v, lab, max]) => `<div class="bar-row"><span>${esc(n)}</span><div class="bar-track"><i style="width:${max ? Math.round(v / max * 100) : 0}%"></i></div><b>${esc(lab)}</b></div>`).join('') + '</div>';
   rep.innerHTML = bars(c.classes.map(x => { const r = (c.d.attendance || []).filter(a => a.classId === x.id), p = c.rate(r); return [`${x.modality} ${x.day}`, p, r.length ? p + '%' : '—', 100]; }));

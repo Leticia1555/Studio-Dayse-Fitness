@@ -72,6 +72,7 @@ function buildMenu() {
   const current = location.pathname.split('/').pop() || 'index.html';
   const nav = (icon, label, file) => menuItem(icon, label, `class="side-item${current === file ? ' active" aria-current="page' : ''}" href="${file}"`);
   const act = (icon, label, fn, badge) => menuItem(icon, label, `class="side-item" href="#" onclick="event.preventDefault();${fn}"`, badge);
+  const me = sdfSession();
   const wrap = document.createElement('div');
   wrap.id = 'sideMenu'; wrap.className = 'side-wrap';
   wrap.innerHTML = `
@@ -81,16 +82,14 @@ function buildMenu() {
     <div class="side-top">
       <img class="side-photo" src="menu-atleta.jpg" alt="">
       <div class="side-brand"><div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div></div>
-      <div class="side-user"><div class="side-avatar">${menuIcon('user')}</div><div><b>Olá, Aluna!</b><small>Bem-vinda ao seu<br>Studio Dayse Fitness!</small></div></div>
+      <div class="side-user"><div class="side-avatar">${menuIcon('user')}</div><div><b>Olá, ${me ? escHtml(me.name.split(' ')[0]) : 'visitante'}!</b><small>${me ? 'Bem-vindo ao seu<br>Studio Dayse Fitness!' : 'Entre para acessar<br>a sua área.'}</small></div></div>
     </div>
     <nav class="side-nav">
       ${nav('home','Início','index.html')}${nav('cal','Horários','horarios.html')}${nav('dumb','Modalidades','modalidades.html')}${nav('info','Sobre','sobre.html')}${nav('phone','Contato','contato.html')}
       <hr>
-      ${nav('user','Meu Perfil','aluno.html')}
-      ${act('gear','Configurações',"closeMenu();notify('Configurações (modo demonstração).')")}
+      ${me ? (typeof openProfile === 'function' ? act('user','Meu Perfil',"closeMenu();openProfile()") : nav('user','Meu Perfil',SDF_ROLE_HOME[me.role])) : nav('user','Entrar','login.html')}
       ${act('bell','Notificações',"closeMenu();notifyBell()",((document.querySelector('header .dot')||{}).textContent||'').replace(/^0$/,''))}
-      <hr>
-      ${act('out','Sair',"closeMenu();notify('Você saiu da conta (modo demonstração).')")}
+      ${me ? '<hr>' + act('out','Sair',"sdfLogout()") : ''}
     </nav>
     <div class="side-foot">
       <p class="side-slogan">Cuidar de você,<br><span>é o nosso propósito!</span></p>
@@ -105,9 +104,9 @@ function closeMenu() { const b = document.querySelector('header .menu'); if (b) 
 // ===== Sino e rodapé das áreas =====
 function notifyBell() { const n = (document.querySelector('header .dot') || {}).textContent || '0'; if (n === '0') { notify('Você não tem novas notificações.'); return; } notify(n === '1' ? 'Você tem 1 nova notificação.' : `Você tem ${n} novas notificações.`); }
 const AREA_NAV = {
-  aluno: [['home','Início','aluno.html'],['cal','Minhas Aulas','horarios.html'],['chart','Minha Evolução',"notify('Minha evolução (modo demonstração).')"],['user','Meu Perfil',"notify('Perfil (modo demonstração).')"]],
-  professor: [['home','Início','professor.html'],['cal','Agenda','horarios.html'],['chart','Relatórios','relatorio-professor.html'],['user','Meu Perfil',"notify('Perfil (modo demonstração).')"]],
-  dono: [['home','Início','dono.html'],['gear','Gestão','dono.html#gestao'],['chart','Relatórios','relatorio-dono.html'],['user','Perfil',"notify('Perfil (modo demonstração).')"]]
+  aluno: [['home','Início','aluno.html'],['cal','Minhas Aulas',"openMyClasses()"],['chart','Minha Evolução',"openEvolution()"],['user','Meu Perfil',"openProfile()"]],
+  professor: [['home','Início','professor.html'],['cal','Agenda','horarios.html'],['chart','Relatórios','relatorio-professor.html'],['user','Meu Perfil',"openProfile()"]],
+  dono: [['home','Início','dono.html'],['gear','Gestão','dono.html#gestao'],['chart','Relatórios','relatorio-dono.html'],['user','Perfil',"openProfile()"]]
 };
 function buildAreaNav() {
   const el = document.querySelector('.area-nav'); if (!el) return;
@@ -124,3 +123,43 @@ buildAreaNav();
 // Sino sem notificações: esconde a bolinha. Horários: usa as aulas do dono, se houver.
 document.querySelectorAll('header .dot').forEach(d => { if (d.textContent.trim() === '0') d.style.display = 'none'; });
 if (document.getElementById('scheduleList') && (sdfLoad().classes || []).length) selectDay('Seg', document.querySelector('.day-tab'));
+
+// ===== Login (feito só no navegador — veja o LEIA-ME) =====
+const SDF_K = []; const SDF_H0 = [];
+(function () { let n = 2, c = 0; while (c < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) { if (c < 8) SDF_H0[c] = (Math.pow(n, 0.5) % 1) * 4294967296 | 0; SDF_K[c] = (Math.pow(n, 1 / 3) % 1) * 4294967296 | 0; c++; } n++; } })();
+function sha256(str) {
+  const s = unescape(encodeURIComponent(str)), l = s.length, w = [], H = SDF_H0.slice(), W = [];
+  const rr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let i = 0; i < l; i++) w[i >> 2] |= s.charCodeAt(i) << (24 - (i % 4) * 8);
+  w[l >> 2] |= 0x80 << (24 - (l % 4) * 8); w[(((l + 8) >> 6) + 1) * 16 - 1] = l * 8;
+  for (let j = 0; j < w.length; j += 16) {
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) W[i] = w[j + i] | 0; else { const g0 = W[i - 15], g1 = W[i - 2]; W[i] = (W[i - 16] + (rr(g0, 7) ^ rr(g0, 18) ^ (g0 >>> 3)) + W[i - 7] + (rr(g1, 17) ^ rr(g1, 19) ^ (g1 >>> 10))) | 0; }
+      const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + SDF_K[i] + W[i]) | 0;
+      const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => H[i] = (H[i] + v) | 0);
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+const sdfHash = (pw, salt) => sha256(salt + '|' + pw);
+const SDF_ROLE_HOME = { aluno: 'aluno.html', professor: 'professor.html', dono: 'dono.html' };
+const SDF_GUARD = { 'aluno.html': 'aluno', 'professor.html': 'professor', 'relatorio-professor.html': 'professor', 'dono.html': 'dono', 'relatorio-dono.html': 'dono' };
+function sdfOwner() { try { return JSON.parse(localStorage.getItem('sdf_owner') || 'null'); } catch (e) { return null; } }
+function sdfSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem('sdf_session') || 'null'); if (!s) return null;
+    if (s.role === 'dono') { const o = sdfOwner(); return o ? { role: 'dono', id: 'owner', name: o.name || 'Administrador', email: o.email } : null; }
+    const d = sdfLoad(), list = s.role === 'aluno' ? d.students : s.role === 'professor' ? d.teachers : null;
+    const u = list && list.find(x => x.id === s.id);
+    return u ? { role: s.role, id: u.id, name: u.name, email: u.email } : null;
+  } catch (e) { return null; }
+}
+function sdfLogin(role, id) { try { localStorage.setItem('sdf_session', JSON.stringify({ role, id })); } catch (e) {} }
+function sdfLogout() { try { localStorage.removeItem('sdf_session'); } catch (e) {} location.href = 'login.html'; }
+(function () {
+  const need = SDF_GUARD[location.pathname.split('/').pop()]; if (!need) return;
+  const s = sdfSession(); if (!s || s.role !== need) location.replace('login.html?role=' + need + '&next=' + encodeURIComponent(location.pathname.split('/').pop()));
+})();

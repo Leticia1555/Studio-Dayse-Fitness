@@ -13,7 +13,7 @@ const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(
 const fmtDate = iso => iso ? iso.split('-').reverse().join('/') : '';
 
 function loadData() {
-  const d = Object.assign({ students: [], teachers: [], classes: [], plans: [], payments: [], attendance: [] }, sdfLoad());
+  const d = Object.assign({ students: [], teachers: [], classes: [], plans: [], payments: [], attendance: [], notices: [], bookings: [] }, sdfLoad());
   d.stats = Object.assign({ freq: 0, goal: 0 }, d.stats);
   return d;
 }
@@ -90,16 +90,20 @@ const CFG = {
   students: { key: 'students', title: 'Alunos', add: 'Novo aluno', empty: 'Nenhum aluno cadastrado ainda.',
     fields: [
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
+      { n: 'email', l: 'E-mail (login do aluno)', t: 'email', req: 1 },
+      { n: 'password', l: 'Senha de acesso', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') },
       { n: 'plan', l: 'Plano', t: 'select', options: d => opt(d.plans.map(p => p.name), 'Sem plano') }],
-    item: (x) => [x.name, [x.modality, x.plan, x.phone].filter(Boolean).join(' · ')] },
+    item: (x) => [x.name, [x.email, x.modality, x.plan].filter(Boolean).join(' · ')] },
   teachers: { key: 'teachers', title: 'Professores', add: 'Novo professor', empty: 'Nenhum professor cadastrado ainda.',
     fields: [
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
+      { n: 'email', l: 'E-mail (login do professor)', t: 'email', req: 1 },
+      { n: 'password', l: 'Senha de acesso', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') }],
-    item: (x) => [x.name, [x.modality, x.phone].filter(Boolean).join(' · ')] },
+    item: (x) => [x.name, [x.email, x.modality].filter(Boolean).join(' · ')] },
   classes: { key: 'classes', title: 'Aulas da semana', add: 'Nova aula', empty: 'Nenhuma aula cadastrada. Enquanto não houver aulas aqui, o site mostra a grade de exemplo.',
     fields: [
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') },
@@ -114,6 +118,9 @@ const CFG = {
       { n: 'name', l: 'Nome do plano', t: 'text', req: 1 },
       { n: 'price', l: 'Valor mensal (R$)', t: 'number', req: 1, step: '0.01', min: '0' }],
     item: (x) => [x.name, brl(x.price) + ' por mês'] },
+  notices: { key: 'notices', title: 'Avisos', add: 'Novo aviso', empty: 'Nenhum aviso publicado ainda.',
+    fields: [{ n: 'text', l: 'Aviso', t: 'text', req: 1 }, { n: 'date', l: 'Data', t: 'date', req: 1, def: todayISO }],
+    sort: (a, b) => (b.date || '').localeCompare(a.date || ''), item: x => [x.text, fmtDate(x.date)] },
   payments: { key: 'payments', title: 'Pagamentos', add: 'Novo pagamento', empty: 'Nenhum pagamento registrado ainda.',
     fields: [
       { n: 'studentId', l: 'Aluno', t: 'select', req: 1, options: d => [['', d.students.length ? 'Selecione' : 'Cadastre um aluno primeiro']].concat(d.students.map(s => [s.id, s.name])) },
@@ -136,13 +143,14 @@ function sectionHtml(cfg, d) {
     const v = cur ? cur[f.n] : (f.def ? f.def() : '');
     if (f.t === 'select') return `<label>${f.l}<select name="${f.n}"${f.req ? ' required' : ''}>${f.options(d).map(([val, lab]) => `<option value="${esc(val)}"${String(val) === String(v ?? '') ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>`;
     if (f.t === 'checkbox') return `<label class="check"><input type="checkbox" name="${f.n}"${v ? ' checked' : ''}> ${f.l}</label>`;
+    if (f.t === 'password') return `<label>${f.l}<input name="${f.n}" type="password" autocomplete="new-password" minlength="6"${cur ? ' placeholder="Deixe em branco para manter"' : ' placeholder="Mínimo 6 caracteres" required'}></label>`;
     return `<label>${f.l}<input name="${f.n}" type="${f.t}" value="${esc(v)}"${f.req ? ' required' : ''}${f.step ? ` step="${f.step}"` : ''}${f.min ? ` min="${f.min}"` : ''}></label>`;
   }).join('');
   return `<h3>${cfg.title} <span class="count">${list.length}</span></h3><div class="items">${rows}</div>
   <form class="sheet-form" data-form="${cfg.key}"><h4>${cur ? 'Editar' : cfg.add}</h4>${fields}<div class="sheet-btns"><button class="primary" type="submit">${cur ? 'Salvar alterações' : 'Adicionar'}</button>${cur ? `<button type="button" class="ghost" data-act="cancel" data-k="${cfg.key}">Cancelar</button>` : ''}</div></form>`;
 }
 function openOwnerSheet(which) {
-  const map = { alunos: ['Cadastrar Alunos', ['students']], professores: ['Gerenciar Professores', ['teachers']], horarios: ['Horários e Modalidades', ['classes']], planos: ['Planos e Pagamentos', ['plans', 'payments']] };
+  const map = { alunos: ['Cadastrar Alunos', ['students']], professores: ['Gerenciar Professores', ['teachers']], horarios: ['Horários e Modalidades', ['classes']], planos: ['Planos e Pagamentos', ['plans', 'payments']], avisos: ['Avisos do Studio', ['notices']] };
   const [title, keys] = map[which];
   editing = {};
   openSheet(title, () => { const d = loadData(); return keys.map(k => sectionHtml(CFG[k], d)).join('<hr>'); },
@@ -151,11 +159,13 @@ function openOwnerSheet(which) {
       const key = e.target.dataset.form, cfg = CFG[key]; if (!cfg) return;
       const d = loadData(), fd = new FormData(e.target), item = {};
       for (const f of cfg.fields) {
+        if (f.t === 'password') { const pw = String(fd.get(f.n) || ''); if (pw) { if (pw.length < 6) { notify('A senha precisa ter pelo menos 6 caracteres.'); return; } item.salt = uid(); item.hash = sdfHash(pw, item.salt); } else if (!editing[key]) { notify('Defina uma senha de acesso.'); return; } continue; }
         if (f.t === 'checkbox') item[f.n] = fd.has(f.n);
         else if (f.t === 'number') item[f.n] = Number(fd.get(f.n)) || 0;
         else item[f.n] = String(fd.get(f.n) || '').trim();
         if (f.req && f.t !== 'number' && !item[f.n]) { notify(`Preencha: ${f.l}.`); return; }
       }
+      if (item.email !== undefined) { item.email = item.email.toLowerCase(); const ow = sdfOwner(); if ([...d.students, ...d.teachers].some(x => x.email === item.email && x.id !== editing[key]) || (ow && ow.email === item.email)) { notify('Esse e-mail já está em uso.'); return; } }
       if (key === 'classes' && item.end <= item.start) { notify('O fim da aula precisa ser depois do início.'); return; }
       if (editing[key]) { const i = d[key].findIndex(x => x.id === editing[key]); if (i >= 0) d[key][i] = Object.assign({}, d[key][i], item); }
       else d[key].push(Object.assign({ id: uid() }, item));
@@ -170,8 +180,8 @@ function openOwnerSheet(which) {
         const extra = k === 'students' ? ' Os pagamentos dele também serão excluídos.' : '';
         if (!confirm('Excluir este registro?' + extra)) return;
         d[k] = d[k].filter(x => x.id !== id);
-        if (k === 'students') { d.payments = d.payments.filter(p => p.studentId !== id); d.attendance = (d.attendance || []).filter(a => a.studentId !== id); }
-        if (k === 'classes') d.attendance = (d.attendance || []).filter(a => a.classId !== id);
+        if (k === 'students') { d.payments = d.payments.filter(p => p.studentId !== id); d.attendance = (d.attendance || []).filter(a => a.studentId !== id); d.bookings = (d.bookings || []).filter(a => a.studentId !== id); }
+        if (k === 'classes') { d.attendance = (d.attendance || []).filter(a => a.classId !== id); d.bookings = (d.bookings || []).filter(a => a.classId !== id); }
         if (editing[k] === id) editing[k] = null;
         saveData(d); rerenderSheet(); renderDashboard();
       }
@@ -179,7 +189,8 @@ function openOwnerSheet(which) {
 }
 function resetOwnerData() {
   if (!confirm('Zerar TODOS os dados (alunos, professores, aulas, planos, pagamentos e valores)? Isso não pode ser desfeito.')) return;
-  try { localStorage.removeItem(SDF_KEY); } catch (e) {}
+  try { localStorage.removeItem(SDF_KEY); localStorage.removeItem('sdf_session'); } catch (e) {}
+  if (!sdfSession()) { location.href = 'login.html'; return; }
   renderDashboard(); renderReport(); if (typeof renderProfessor === 'function') renderProfessor(); notify('Tudo zerado.');
 }
 
@@ -204,3 +215,26 @@ function renderReport() {
 }
 renderDashboard();
 renderReport();
+
+// ---------- Perfil (todas as áreas) ----------
+function openProfile() {
+  const me = sdfSession(); if (!me) { location.href = 'login.html'; return; }
+  const label = { aluno: 'Aluno', professor: 'Professor', dono: 'Dono' }[me.role];
+  openSheet('Meu Perfil', () => `<div class="items" style="margin-top:14px"><div class="item"><div><b>${esc(me.name)}</b><small>${label} · ${esc(me.email || '')}</small></div></div></div>
+    <form class="sheet-form" data-form="pw"><h4>Alterar senha</h4>
+    <label>Senha atual<input type="password" name="cur" required autocomplete="current-password"></label>
+    <label>Nova senha<input type="password" name="n1" minlength="6" required autocomplete="new-password"></label>
+    <label>Repita a nova senha<input type="password" name="n2" minlength="6" required autocomplete="new-password"></label>
+    <div class="sheet-btns"><button class="primary" type="submit">Salvar senha</button></div></form>
+    <button type="button" class="danger-btn" data-act="logout" style="margin-top:16px"><span>↪</span>Sair da conta</button>`,
+    e => {
+      e.preventDefault(); const fd = new FormData(e.target), cur = fd.get('cur'), n1 = fd.get('n1');
+      if (n1 !== fd.get('n2')) { notify('As senhas novas não são iguais.'); return; }
+      const d = loadData(), rec = me.role === 'dono' ? sdfOwner() : (me.role === 'aluno' ? d.students : d.teachers).find(x => x.id === me.id);
+      if (!rec || sdfHash(cur, rec.salt) !== rec.hash) { notify('Senha atual incorreta.'); return; }
+      rec.salt = uid(); rec.hash = sdfHash(n1, rec.salt);
+      if (me.role === 'dono') localStorage.setItem('sdf_owner', JSON.stringify(rec)); else saveData(d);
+      closeSheet(); notify('Senha alterada.');
+    },
+    b => { if (b.dataset.act === 'logout') sdfLogout(); });
+}
