@@ -100,7 +100,7 @@ function buildMenu() {
     <button class="side-close" type="button" onclick="closeMenu()" aria-label="Fechar menu">×</button>
     <div class="side-top">
       <img class="side-photo" src="menu-atleta.jpg" alt="">
-      <div class="side-brand"><div class="logo">SDF</div><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div></div>
+      <div class="side-brand"><img class="logo" src="logo.png" alt="Studio Dayse Fitness"><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div></div>
       <div class="side-user"><div class="side-avatar">${menuIcon('user')}</div><div><b>Olá, ${me ? escHtml(me.name.split(' ')[0]) : 'visitante'}!</b><small>${me ? 'Bem-vindo ao seu<br>Studio Dayse Fitness!' : 'Entre para acessar<br>a sua área.'}</small></div></div>
     </div>
     <nav class="side-nav">
@@ -112,7 +112,7 @@ function buildMenu() {
     </nav>
     <div class="side-foot">
       <p class="side-slogan">Cuidar de você,<br><span>é o nosso propósito!</span></p>
-      <div class="social-links"><a href="#" aria-label="Instagram">◎</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="YouTube">▶</a><a href="#" aria-label="TikTok">♪</a></div>
+      <div class="social-links"><a href="#" aria-label="Instagram"><i class="ic ic-instagram" aria-hidden="true"></i></a><a href="#" aria-label="Facebook"><i class="ic ic-facebook" aria-hidden="true"></i></a><a href="#" aria-label="YouTube"><i class="ic ic-youtube" aria-hidden="true"></i></a><a href="#" aria-label="TikTok"><i class="ic ic-tiktok" aria-hidden="true"></i></a></div>
     </div>
   </aside>`;
   document.body.appendChild(wrap);
