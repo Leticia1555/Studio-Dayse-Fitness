@@ -30,7 +30,6 @@ function renderAluno() {
   const notices = (c.d.notices || []).slice().sort((a, b) => b.date.localeCompare(a.date));
   document.getElementById('alunoNotice').innerHTML = notices.length ? `<b><i class="ic ic-aviso" aria-hidden="true"></i> Avisos do Studio</b><p>${esc(notices[0].text)}</p><small>${fmtDate(notices[0].date)}</small>` : '<b><i class="ic ic-aviso" aria-hidden="true"></i> Avisos do Studio</b><p>Nenhum aviso no momento.</p>';
   const limit = new Date(); limit.setDate(limit.getDate() - 7); const lim = `${limit.getFullYear()}-${pad(limit.getMonth() + 1)}-${pad(limit.getDate())}`;
-  const n = notices.filter(x => x.date >= lim).length, dot = document.querySelector('header .dot'); if (dot) { dot.textContent = n; dot.style.display = n ? '' : 'none'; }
 }
 function renderFee(c) {
   const el = document.getElementById('alunoFee'); if (!el) return;

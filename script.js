@@ -192,3 +192,29 @@ function sdfTestOwner() {
   }
   const s = sdfSession(); if (!s || s.role !== need) location.replace('login.html?role=' + need + '&next=' + encodeURIComponent(location.pathname.split('/').pop()));
 })();
+
+// ---------- Sino: avisos publicados pelo dono ----------
+function sdfRead(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch (e) { return def; } }
+function sdfNotices() { return (sdfRead('sdf_data', {}).notices || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))); }
+function sdfNoticeKey(x) { return `${x.id || ''}|${x.date}|${x.text}`; }
+function sdfUnread() { const seen = sdfRead('sdf_seen', []); return sdfNotices().filter(x => !seen.includes(sdfNoticeKey(x))); }
+function sdfBell() {
+  const n = sdfUnread().length;
+  document.querySelectorAll('header .dot').forEach(d => { d.textContent = n; d.style.display = n ? '' : 'none'; });
+}
+notifyBell = function () {
+  const list = sdfNotices();
+  if (!list.length) { notify('Você não tem avisos no momento.'); return; }
+  openModal('Avisos do Studio');
+  sdfModalFields(false);
+  const t = document.getElementById('modalText');
+  t.style.whiteSpace = 'pre-line';
+  t.textContent = list.map(x => `${String(x.date).split('-').reverse().join('/')}\n${x.text}`).join('\n\n');
+  try { localStorage.setItem('sdf_seen', JSON.stringify(list.map(sdfNoticeKey))); } catch (e) {}
+  sdfBell();
+};
+sdfBell();
+if (sdfUnread().length) notify('Você tem um novo aviso do Studio. Toque no sino.');
+window.addEventListener('storage', sdfBell);
+window.addEventListener('pageshow', sdfBell);
+setInterval(sdfBell, 3000);
