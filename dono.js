@@ -224,7 +224,7 @@ function sectionHtml(cfg, d) {
   const fields = cfg.fields.map(f => {
     const v = cur ? cur[f.n] : (f.def ? f.def() : '');
     if (f.t === 'select') return `<label>${f.l}<select name="${f.n}"${f.req ? ' required' : ''}>${f.options(d).map(([val, lab]) => `<option value="${esc(val)}"${String(val) === String(v ?? '') ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>`;
-    if (f.t === 'multi') { const sel = cur ? (cur.modalities || [cur.modality]) : []; return `<fieldset style="border:0;padding:0;margin:0"><legend>${f.l}</legend>${MODALITIES.map(m => `<label class="check"><input type="checkbox" name="${f.n}" value="${esc(m)}"${sel.includes(m) ? ' checked' : ''}> ${esc(m)}</label>`).join('')}</fieldset>`; }
+    if (f.t === 'multi') { const sel = cur ? (cur.modalities || [cur.modality]) : []; return `<fieldset class="chips"><legend>${f.l}</legend>${MODALITIES.map(m => `<label class="check"><input type="checkbox" name="${f.n}" value="${esc(m)}"${sel.includes(m) ? ' checked' : ''}> ${esc(m)}</label>`).join('')}</fieldset>`; }
     if (f.t === 'photo') return `<label>${f.l} (opcional)<input type="file" accept="image/*" data-photo></label><div class="photo-row">${avatar({ name: cur ? cur.name : '', photo: v }, 'big')}<input type="hidden" name="${f.n}" value="${esc(v)}"></div>`;
     if (f.t === 'checkbox') return `<label class="check"><input type="checkbox" name="${f.n}"${v ? ' checked' : ''}> ${f.l}</label>`;
     if (f.t === 'password') return `<label>${f.l}<input name="${f.n}" type="password" autocomplete="new-password" minlength="6"${cur ? ' placeholder="Deixe em branco para manter"' : ' placeholder="Mínimo 6 caracteres"'}></label>`;
