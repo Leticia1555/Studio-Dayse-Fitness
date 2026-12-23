@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090c">
+  <meta name="description" content="Studio Dayse Fitness — saúde, força e qualidade de vida.">
+  <title>Studio Dayse Fitness | Minha Agenda</title>
+  <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+<div class="app">
+<header>
+  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu"><i class="ic ic-menu" aria-hidden="true"></i></button>
+  <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+    <img class="logo" src="logo.png" alt="Studio Dayse Fitness"><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
+  </a>
+  <div class="spacer"></div>
+  <button class="iconbtn" type="button" onclick="notifyBell()" aria-label="Notificações"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></svg><span class="dot">0</span></button>
+</header>
+<main>
+<section class="page active">
+<div class="eyebrow">Área do Professor</div><h1>Minha Agenda</h1><p><a class="linkbtn" href="professor.html">‹ Voltar</a></p>
+<div id="agenda"></div>
+</section>
+</main>
+<footer class="site-footer area-nav" data-area="professor"></footer>
+</div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>
+<script src="script.js" defer></script>
+<script src="dono.js" defer></script>
+<script src="professor.js" defer></script>
+</body>
+</html>

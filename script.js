@@ -124,7 +124,7 @@ function closeMenu() { const b = document.querySelector('header .menu'); if (b) 
 function notifyBell() { const n = (document.querySelector('header .dot') || {}).textContent || '0'; if (n === '0') { notify('Você não tem novas notificações.'); return; } notify(n === '1' ? 'Você tem 1 nova notificação.' : `Você tem ${n} novas notificações.`); }
 const AREA_NAV = {
   aluno: [['home','Início','aluno.html'],['cal','Minhas Aulas',"openMyClasses()"],['chart','Minha Evolução',"openEvolution()"],['user','Meu Perfil',"openProfile()"]],
-  professor: [['home','Início','professor.html'],['cal','Agenda','horarios.html'],['chart','Relatórios','relatorio-professor.html'],['user','Meu Perfil',"openProfile()"]],
+  professor: [['home','Início','professor.html'],['cal','Agenda','agenda.html'],['chart','Relatórios','relatorio-professor.html'],['user','Meu Perfil',"openProfile()"]],
   dono: [['home','Início','dono.html'],['gear','Gestão','dono.html#gestao'],['chart','Relatórios','relatorio-dono.html'],['user','Perfil',"openProfile()"]]
 };
 function buildAreaNav() {
@@ -165,7 +165,7 @@ function sha256(str) {
 }
 const sdfHash = (pw, salt) => sha256(salt + '|' + pw);
 const SDF_ROLE_HOME = { aluno: 'aluno.html', professor: 'professor.html', dono: 'dono.html' };
-const SDF_GUARD = { 'aluno.html': 'aluno', 'professor.html': 'professor', 'relatorio-professor.html': 'professor', 'dono.html': 'dono', 'relatorio-dono.html': 'dono' };
+const SDF_GUARD = { 'aluno.html': 'aluno', 'professor.html': 'professor', 'agenda.html': 'professor', 'relatorio-professor.html': 'professor', 'dono.html': 'dono', 'relatorio-dono.html': 'dono' };
 function sdfOwner() { try { return JSON.parse(localStorage.getItem('sdf_owner') || 'null'); } catch (e) { return null; } }
 function sdfSession() {
   try {

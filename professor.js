@@ -114,3 +114,16 @@ function renderProfReport() {
 }
 renderProfessor();
 renderProfReport();
+
+// ---- Página da agenda (agenda.html) ----
+function renderAgenda() {
+  const box = document.getElementById('agenda'); if (!box) return;
+  const c = profCtx(), now = WEEK[new Date().getDay()];
+  if (!c.t) { box.innerHTML = '<p class="empty">Faça login para ver sua agenda.</p>'; return; }
+  if (!c.classes.length) { box.innerHTML = '<p class="empty">Sua modalidade ainda não foi definida. Fale com o dono.</p>'; return; }
+  const card = (title, list) => `<div class="panel" style="margin-bottom:14px"><h2>${title}</h2><div class="items">${list.map(x => `<div class="item"><span>${EMOJI[x.modality] || '•'}</span><div><b>Aula de ${esc(x.modality)}</b><small>${x.start ? hours(x) : 'Horário ainda não cadastrado'}</small></div><div class="item-actions"><button type="button" onclick="openAttendance('${x.id}')">Chamada</button></div></div>`).join('')}</div></div>`;
+  const names = { Seg: 'Segunda', Ter: 'Terça', Qua: 'Quarta', Qui: 'Quinta', Sex: 'Sexta', 'Sáb': 'Sábado' };
+  const free = c.classes.filter(x => !x.day);
+  box.innerHTML = DAYS.map(d => { const l = c.classes.filter(x => x.day === d); return l.length ? card(names[d] + (d === now ? ' · Hoje' : ''), l) : ''; }).join('') + (free.length ? card('Sem horário na grade', free) : '');
+}
+renderAgenda();
