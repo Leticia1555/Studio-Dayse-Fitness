@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#09090c">
   <meta name="description" content="Studio Dayse Fitness — saúde, força e qualidade de vida.">
   <title>Studio Dayse Fitness | Área do Professor</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <div class="app">
 <header>
-  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
+  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu"><i class="ic ic-menu" aria-hidden="true"></i></button>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <img class="logo" src="logo.png" alt="Studio Dayse Fitness"><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
@@ -21,10 +21,10 @@
 <main>
 <section id="teacher" class="page active">
 <div class="welcome"><div class="eyebrow">Área do Professor</div><h1 id="profName">Olá, Professor!</h1><p id="profSub">Escolha quem é você para começar.</p><img src="hero-professor.jpg" alt=""></div>
-<div class="stats"><div class="stat" data-pstat="turmas"><div class="bigicon">▦</div><small>Minhas turmas hoje</small><b>0 turmas</b></div><div class="stat" data-pstat="alunos"><div class="bigicon">♟</div><small>Total de alunos</small><b>0</b></div><div class="stat" data-pstat="presencas"><div class="bigicon">✓</div><small>Presenças</small><b>0%</b></div></div>
+<div class="stats"><div class="stat" data-pstat="turmas"><div class="bigicon"><i class="ic ic-horarios" aria-hidden="true"></i></div><small>Minhas turmas hoje</small><b>0 turmas</b></div><div class="stat" data-pstat="alunos"><div class="bigicon"><i class="ic ic-aluno" aria-hidden="true"></i></div><small>Total de alunos</small><b>0</b></div><div class="stat" data-pstat="presencas"><div class="bigicon"><i class="ic ic-escudo" aria-hidden="true"></i></div><small>Presenças</small><b>0%</b></div></div>
 <div class="panel"><div class="panel-head"><h2>Minhas Turmas</h2><button class="linkbtn" onclick="profAllClasses()">Ver todas ›</button></div>
 <div class="list" id="profClasses"></div></div>
-<div class="panel" style="margin-top:15px"><h2>Ações Rápidas</h2><div class="quick"><button onclick="pickAttendance()">☑<br>Registrar<br>Presenças</button><button onclick="profAgenda()">▦<br>Consultar<br>Agenda</button><button onclick="myStudents()">♟<br>Ver Meus<br>Alunos</button></div></div>
+<div class="panel" style="margin-top:15px"><h2>Ações Rápidas</h2><div class="quick"><button onclick="pickAttendance()"><i class="ic ic-escudo" aria-hidden="true"></i><br>Registrar<br>Presenças</button><button onclick="profAgenda()"><i class="ic ic-horarios" aria-hidden="true"></i><br>Consultar<br>Agenda</button><button onclick="myStudents()"><i class="ic ic-aluno" aria-hidden="true"></i><br>Ver Meus<br>Alunos</button></div></div>
 </section>
 </main>
 <footer class="site-footer area-nav" data-area="professor"></footer>

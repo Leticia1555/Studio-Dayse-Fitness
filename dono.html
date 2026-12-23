@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#09090c">
   <meta name="description" content="Studio Dayse Fitness — saúde, força e qualidade de vida.">
   <title>Studio Dayse Fitness | Área do Dono</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <div class="app">
 <header>
-  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
+  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu"><i class="ic ic-menu" aria-hidden="true"></i></button>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <img class="logo" src="logo.png" alt="Studio Dayse Fitness"><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
@@ -22,18 +22,18 @@
 <section id="owner" class="page active">
 <div class="welcome"><div class="eyebrow">Área do Dono</div><h1>Olá, Administrador!</h1><p>Aqui você gerencia todo o seu Studio.</p><img src="hero-dono.jpg" alt=""></div>
 <div class="admin-grid">
-<button type="button" class="stat" data-stat="alunos" onclick="statTap('alunos')"><div class="bigicon">♟</div><small>Alunos</small><b>0</b></button><button type="button" class="stat" data-stat="professores" onclick="statTap('professores')"><div class="bigicon">♟</div><small>Professores</small><b>0</b></button><button type="button" class="stat" data-stat="aulas" onclick="statTap('aulas')"><div class="bigicon">▦</div><small>Aulas Hoje</small><b>0</b></button><button type="button" class="stat" data-stat="receita" onclick="statTap('receita')"><div class="bigicon">＄</div><small>Receita do Mês</small><b>R$ 0,00</b></button><button type="button" class="stat" data-stat="freq" onclick="statTap('freq')"><div class="bigicon">↗</div><small>Frequência Média</small><b>0%</b></button><button type="button" class="stat" data-stat="metas" onclick="statTap('metas')"><div class="bigicon">🏆</div><small>Metas</small><b>0%</b></button>
+<button type="button" class="stat" data-stat="alunos" onclick="statTap('alunos')"><div class="bigicon"><i class="ic ic-aluno" aria-hidden="true"></i></div><small>Alunos</small><b>0</b></button><button type="button" class="stat" data-stat="professores" onclick="statTap('professores')"><div class="bigicon"><i class="ic ic-aluno" aria-hidden="true"></i></div><small>Professores</small><b>0</b></button><button type="button" class="stat" data-stat="aulas" onclick="statTap('aulas')"><div class="bigicon"><i class="ic ic-horarios" aria-hidden="true"></i></div><small>Aulas Hoje</small><b>0</b></button><button type="button" class="stat" data-stat="receita" onclick="statTap('receita')"><div class="bigicon">＄</div><small>Receita do Mês</small><b>R$ 0,00</b></button><button type="button" class="stat" data-stat="freq" onclick="statTap('freq')"><div class="bigicon"><i class="ic ic-evolucao" aria-hidden="true"></i></div><small>Frequência Média</small><b>0%</b></button><button type="button" class="stat" data-stat="metas" onclick="statTap('metas')"><div class="bigicon"><i class="ic ic-trofeu" aria-hidden="true"></i></div><small>Metas</small><b>0%</b></button>
 </div>
 <div class="panel" id="gestao" style="margin-top:18px"><h2>Gestão do Studio</h2><div class="manage">
-<button onclick="openOwnerSheet('alunos')"><span>♟＋</span>Cadastrar Alunos <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button onclick="openOwnerSheet('professores')"><span>♟</span>Gerenciar Professores <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button onclick="openOwnerSheet('horarios')"><span>▦</span>Horários e Modalidades <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openOwnerSheet('alunos')"><span><i class="ic ic-aluno" aria-hidden="true"></i></span>Cadastrar Alunos <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openOwnerSheet('professores')"><span><i class="ic ic-aluno" aria-hidden="true"></i></span>Gerenciar Professores <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="openOwnerSheet('horarios')"><span><i class="ic ic-horarios" aria-hidden="true"></i></span>Horários e Modalidades <b style="margin-left:auto;color:var(--pink)">›</b></button>
 <button onclick="openOwnerSheet('planos')"><span>▣</span>Pagamentos <b style="margin-left:auto;color:var(--pink)">›</b></button>
 <button onclick="openModalities()"><span>☆</span>Modalidades e Valores <b style="margin-left:auto;color:var(--pink)">›</b></button>
 <button onclick="openFees()"><span>＄</span>Mensalidades <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button onclick="openOwnerSheet('avisos')"><span>◉</span>Avisos do Studio <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button onclick="location.href='relatorio-dono.html'"><span>↗</span>Relatórios e Estatísticas <b style="margin-left:auto;color:var(--pink)">›</b></button>
-<button class="danger-btn" onclick="resetOwnerData()"><span>⟲</span>Zerar todos os dados</button></div><button class="primary wide" style="margin-top:18px" onclick="openModal('Suporte')">♧ &nbsp; Suporte — Precisa de ajuda? Fale conosco!</button></div>
+<button onclick="openOwnerSheet('avisos')"><span><i class="ic ic-aviso" aria-hidden="true"></i></span>Avisos do Studio <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button onclick="location.href='relatorio-dono.html'"><span><i class="ic ic-evolucao" aria-hidden="true"></i></span>Relatórios e Estatísticas <b style="margin-left:auto;color:var(--pink)">›</b></button>
+<button class="danger-btn" onclick="resetOwnerData()"><span>⟲</span>Zerar todos os dados</button></div><button class="primary wide" style="margin-top:18px" onclick="openModal('Suporte')"><i class="ic ic-telefone" aria-hidden="true"></i> &nbsp; Suporte — Precisa de ajuda? Fale conosco!</button></div>
 </section>
 </main>
 <footer class="site-footer area-nav" data-area="dono"></footer>

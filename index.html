@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#09090c">
   <meta name="description" content="Studio Dayse Fitness — saúde, força e qualidade de vida.">
   <title>Studio Dayse Fitness | Início</title>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <div class="app">
 <header>
-  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
+  <button class="menu" type="button" onclick="openMenu()" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu"><i class="ic ic-menu" aria-hidden="true"></i></button>
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <img class="logo" src="logo.png" alt="Studio Dayse Fitness"><div class="brandname">STUDIO <b>DAYSE</b> FITNESS</div>
   </a>
@@ -21,31 +21,31 @@
 <main>
 <section id="home" class="page active">
 <div class="hero">
-<div class="hero-copy"><div class="eyebrow">Studio Dayse Fitness</div><h1>Seu bem-estar,<br><span>nossa maior<br>conquista!</span></h1><p>Mais saúde, força e qualidade de vida em um só lugar.</p><button class="primary" onclick="document.getElementById('areas').scrollIntoView({behavior:'smooth'})">Acessar minha área&nbsp; →</button></div>
+<div class="hero-copy"><div class="eyebrow">Studio Dayse Fitness</div><h1>Seu bem-estar,<br><span>nossa maior<br>conquista!</span></h1><p>Mais saúde, força e qualidade de vida em um só lugar.</p><button class="primary" onclick="document.getElementById('areas').scrollIntoView({behavior:'smooth'})">Acessar minha área&nbsp; <i class="ic ic-seta" aria-hidden="true"></i></button></div>
 <div class="hero-visual"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=85" alt="Academia moderna"></div>
 </div>
 <h2 class="section-title">Nossas Modalidades</h2>
 <div class="activities">
-<div class="activity" style="cursor:pointer" onclick="modalityInfo('Hidro')"><img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" alt="Hidro"><div class="activity-label">〰 Hidro</div><button onclick="event.stopPropagation();modalityInfo('Hidro')" aria-label="Selecionar Hidro">→</button></div>
-<div class="activity" style="cursor:pointer" onclick="modalityInfo('Natação')"><img src="https://images.unsplash.com/photo-1560090995-01632a28895b?auto=format&fit=crop&w=800&q=80" alt="Natação"><div class="activity-label">〰 Natação</div><button onclick="event.stopPropagation();modalityInfo('Natação')" aria-label="Selecionar Natação">→</button></div>
-<div class="activity" style="cursor:pointer" onclick="modalityInfo('Pilates')"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80" alt="Pilates"><div class="activity-label">♙ Pilates</div><button onclick="event.stopPropagation();modalityInfo('Pilates')" aria-label="Selecionar Pilates">→</button></div>
-<div class="activity" style="cursor:pointer" onclick="modalityInfo('Jiu-Jitsu')"><img src="https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=800&q=80" alt="Jiu-Jitsu"><div class="activity-label">🥋 Jiu-Jitsu</div><button onclick="event.stopPropagation();modalityInfo('Jiu-Jitsu')" aria-label="Selecionar Jiu-Jitsu">→</button></div>
-<div class="activity" style="cursor:pointer" onclick="modalityInfo('Muay-Thai')"><img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1000&q=80" alt="Muay Thai"><div class="activity-label">🥊 Muay-Thai</div><button onclick="event.stopPropagation();modalityInfo('Muay-Thai')" aria-label="Selecionar Muay-Thai">→</button></div>
+<div class="activity" style="cursor:pointer" onclick="modalityInfo('Hidro')"><img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" alt="Hidro"><div class="activity-label"><i class="ic ic-hidro" aria-hidden="true"></i> Hidro</div><button onclick="event.stopPropagation();modalityInfo('Hidro')" aria-label="Selecionar Hidro"><i class="ic ic-seta" aria-hidden="true"></i></button></div>
+<div class="activity" style="cursor:pointer" onclick="modalityInfo('Natação')"><img src="https://images.unsplash.com/photo-1560090995-01632a28895b?auto=format&fit=crop&w=800&q=80" alt="Natação"><div class="activity-label"><i class="ic ic-natacao" aria-hidden="true"></i> Natação</div><button onclick="event.stopPropagation();modalityInfo('Natação')" aria-label="Selecionar Natação"><i class="ic ic-seta" aria-hidden="true"></i></button></div>
+<div class="activity" style="cursor:pointer" onclick="modalityInfo('Pilates')"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80" alt="Pilates"><div class="activity-label"><i class="ic ic-pilates" aria-hidden="true"></i> Pilates</div><button onclick="event.stopPropagation();modalityInfo('Pilates')" aria-label="Selecionar Pilates"><i class="ic ic-seta" aria-hidden="true"></i></button></div>
+<div class="activity" style="cursor:pointer" onclick="modalityInfo('Jiu-Jitsu')"><img src="https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=800&q=80" alt="Jiu-Jitsu"><div class="activity-label"><i class="ic ic-jiu" aria-hidden="true"></i> Jiu-Jitsu</div><button onclick="event.stopPropagation();modalityInfo('Jiu-Jitsu')" aria-label="Selecionar Jiu-Jitsu"><i class="ic ic-seta" aria-hidden="true"></i></button></div>
+<div class="activity" style="cursor:pointer" onclick="modalityInfo('Muay-Thai')"><img src="https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1000&q=80" alt="Muay Thai"><div class="activity-label"><i class="ic ic-muay" aria-hidden="true"></i> Muay-Thai</div><button onclick="event.stopPropagation();modalityInfo('Muay-Thai')" aria-label="Selecionar Muay-Thai"><i class="ic ic-seta" aria-hidden="true"></i></button></div>
 </div>
 <div id="areas" class="area-section"><h2 class="section-title">Acesse sua área</h2>
 <div class="area-grid">
-<a class="area-card" href="aluno.html"><div class="symbol">♙</div><h3>Aluno</h3><p>Reserve aulas, acompanhe sua evolução.</p></a>
-<a class="area-card" href="professor.html"><div class="symbol">♧</div><h3>Professor</h3><p>Gerencie suas turmas e registre presenças.</p></a>
-<a class="area-card" href="dono.html"><div class="symbol">⚙</div><h3>Dono</h3><p>Controle sua academia e veja relatórios.</p></a>
+<a class="area-card" href="aluno.html"><div class="symbol"><i class="ic ic-aluno" aria-hidden="true"></i></div><h3>Aluno</h3><p>Reserve aulas, acompanhe sua evolução.</p></a>
+<a class="area-card" href="professor.html"><div class="symbol"><i class="ic ic-prof" aria-hidden="true"></i></div><h3>Professor</h3><p>Gerencie suas turmas e registre presenças.</p></a>
+<a class="area-card" href="dono.html"><div class="symbol"><i class="ic ic-escudo" aria-hidden="true"></i></div><h3>Dono</h3><p>Controle sua academia e veja relatórios.</p></a>
 </div></div>
 </section>
 </main>
 <footer class="site-footer">
-<a class="active" href="index.html"><strong>⌂</strong>Início</a>
-<a href="horarios.html"><strong>▦</strong>Horários</a>
-<a href="modalidades.html"><strong>☆</strong>Modalidades</a>
-<a href="sobre.html"><strong>ⓘ</strong>Sobre</a>
-<a href="contato.html"><strong>✉</strong>Contato</a>
+<a class="active" href="index.html"><strong><i class="ic ic-inicio" aria-hidden="true"></i></strong>Início</a>
+<a href="horarios.html"><strong><i class="ic ic-horarios" aria-hidden="true"></i></strong>Horários</a>
+<a href="modalidades.html"><strong><i class="ic ic-peso" aria-hidden="true"></i></strong>Modalidades</a>
+<a href="sobre.html"><strong><i class="ic ic-sobre" aria-hidden="true"></i></strong>Sobre</a>
+<a href="contato.html"><strong><i class="ic ic-msg" aria-hidden="true"></i></strong>Contato</a>
 </footer>
 </div>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" onclick="closeModal()" aria-label="Fechar">×</button><h2 id="modalTitle">Ação</h2><p id="modalText" style="color:#c9c4ce">Preencha os dados para continuar.</p><label for="name">Nome</label><input id="name" autocomplete="name" placeholder="Seu nome"><label for="choice">Período</label><select id="choice"><option>Selecione uma opção</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select><button class="primary" onclick="submitModal()">Continuar</button></div></div>

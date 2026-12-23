@@ -1,5 +1,5 @@
 // ===== Área do Professor: usa os cadastros feitos pelo dono (dono.js) =====
-const EMOJI = { 'Hidro': '〰', 'Natação': '〰', 'Pilates': '🧘', 'Jiu-Jitsu': '🥋', 'Muay-Thai': '🥊', 'Funcional': '🏋', 'Musculação': '🏋' };
+const EMOJI = { 'Hidro': '<i class="ic ic-hidro" aria-hidden="true"></i>', 'Natação': '<i class="ic ic-natacao" aria-hidden="true"></i>', 'Pilates': '<i class="ic ic-pilates" aria-hidden="true"></i>', 'Jiu-Jitsu': '<i class="ic ic-jiu" aria-hidden="true"></i>', 'Muay-Thai': '<i class="ic ic-muay" aria-hidden="true"></i>', 'Funcional': '<i class="ic ic-peso" aria-hidden="true"></i>', 'Musculação': '<i class="ic ic-peso" aria-hidden="true"></i>' };
 const getProfId = () => { const s = sdfSession(); return s && s.role === 'professor' ? s.id : ''; };
 const byTime = (a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start.localeCompare(b.start);
 
