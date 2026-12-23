@@ -6,15 +6,20 @@ const byTime = (a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start.lo
 function profCtx() {
   const d = loadData();
   const t = d.teachers.find(x => x.id === getProfId()) || null;
-  const classes = t ? d.classes.filter(c => c.teacher === t.name).sort(byTime) : [];
-  const mods = [...new Set(classes.map(c => c.modality))];
+  const own = t ? d.classes.filter(c => String(c.teacher || '').trim() === t.name.trim()).sort(byTime) : [];
+  const mods = t ? [...new Set([...own.map(c => c.modality), t.modality].filter(Boolean))] : [];
+  // modalidade do professor sem aula na grade: libera a chamada do dia mesmo assim
+  const free = mods.filter(m => !own.some(c => c.modality === m)).map(m => ({ id: 'mod:' + m, modality: m, day: '', start: '', end: '' }));
+  const classes = own.concat(free);
   const students = d.students.filter(s => mods.includes(s.modality));
   const ids = new Set(classes.map(c => c.id));
   const recs = (d.attendance || []).filter(a => ids.has(a.classId));
   const rate = recs => recs.length ? Math.round(recs.filter(r => r.present).length / recs.length * 100) : 0;
   return { d, t, classes, mods, students, recs, rate };
 }
-const todayClasses = c => c.classes.filter(x => x.day === WEEK[new Date().getDay()]);
+const todayClasses = c => c.classes.filter(x => !x.day || x.day === WEEK[new Date().getDay()]);
+const hours = x => x.start ? `${x.start} às ${x.end}` : 'Chamada do dia';
+const when = x => x.day ? `${x.day} · ${hours(x)}` : hours(x);
 
 function renderProfessor() {
   const el = document.getElementById('profClasses'); if (!el) return;
@@ -25,10 +30,14 @@ function renderProfessor() {
   set('presencas', c.rate(c.recs) + '%');
   setPhoto('profName', c.t);
   document.getElementById('profName').textContent = c.t ? `Olá, ${c.t.name.split(' ')[0]}!` : 'Olá, Professor!';
-  document.getElementById('profSub').textContent = c.t ? 'Bem-vindo à sua área, professor!' : 'Faça login para começar.';
+  document.getElementById('profSub').textContent = !c.t ? 'Faça login para começar.' : c.mods.length ? `Professor(a) de ${c.mods.join(', ')}` : 'Peça ao dono para definir sua modalidade.';
+  if (c.t && today.length && !renderProfessor.greeted) {
+    renderProfessor.greeted = true;
+    notify(`Aula de hoje: ${today.map(x => x.modality + (x.start ? ' às ' + x.start : '')).join(', ')}`);
+  }
   if (!c.t) el.innerHTML = '<p class="empty">Faça login para ver suas turmas.</p>';
   else if (!today.length) el.innerHTML = '<p class="empty">Você não tem aulas hoje. Toque em "Ver todas" para ver a semana.</p>';
-  else el.innerHTML = today.map(x => `<div class="listrow"><span class="em">${EMOJI[x.modality] || '•'}</span><div class="details">${esc(x.modality)}<small>${x.start} às ${x.end}</small></div><button type="button" onclick="openAttendance('${x.id}')" aria-label="Registrar presença de ${esc(x.modality)}">›</button></div>`).join('');
+  else el.innerHTML = today.map(x => `<div class="listrow"><span class="em">${EMOJI[x.modality] || '•'}</span><div class="details">${esc(x.modality)}<small>${hours(x)}</small></div><button type="button" onclick="openAttendance('${x.id}')" aria-label="Registrar presença de ${esc(x.modality)}">›</button></div>`).join('');
 }
 
 function needProfile() {
@@ -41,7 +50,7 @@ function agendaSheet(title) {
   const c = needProfile(); if (!c) return;
   openSheet(title, () => {
     const cc = profCtx();
-    return cc.classes.length ? '<div class="items">' + cc.classes.map(x => `<div class="item"><div><b>${esc(x.modality)}</b><small>${x.day} · ${x.start} às ${x.end}</small></div><div class="item-actions"><button type="button" data-act="att" data-id="${x.id}">Presença</button></div></div>`).join('') + '</div>' : '<p class="empty">Você ainda não tem aulas. O dono cadastra as aulas em "Horários e Modalidades".</p>';
+    return cc.classes.length ? '<div class="items">' + cc.classes.map(x => `<div class="item"><div><b>${esc(x.modality)}</b><small>${when(x)}</small></div><div class="item-actions"><button type="button" data-act="att" data-id="${x.id}">Presença</button></div></div>`).join('') + '</div>' : '<p class="empty">Você ainda não tem aulas. O dono cadastra as aulas em "Horários e Modalidades".</p>';
   }, null, b => { if (b.dataset.act === 'att') openAttendance(b.dataset.id); });
 }
 const profAllClasses = () => agendaSheet('Minhas aulas da semana');
@@ -52,12 +61,12 @@ function pickAttendance() {
   const today = todayClasses(c);
   if (!today.length) { notify('Você não tem aulas hoje. Abra "Ver todas" para escolher outra aula.'); return; }
   if (today.length === 1) return openAttendance(today[0].id);
-  openSheet('Registrar presenças', () => '<p class="empty">Escolha a aula de hoje:</p><div class="items">' + todayClasses(profCtx()).map(x => `<div class="item"><div><b>${esc(x.modality)}</b><small>${x.start} às ${x.end}</small></div><div class="item-actions"><button type="button" data-act="att" data-id="${x.id}">Abrir</button></div></div>`).join('') + '</div>', null, b => openAttendance(b.dataset.id));
+  openSheet('Registrar presenças', () => '<p class="empty">Escolha a aula de hoje:</p><div class="items">' + todayClasses(profCtx()).map(x => `<div class="item"><div><b>${esc(x.modality)}</b><small>${hours(x)}</small></div><div class="item-actions"><button type="button" data-act="att" data-id="${x.id}">Abrir</button></div></div>`).join('') + '</div>', null, b => openAttendance(b.dataset.id));
 }
 
 let attDate = todayISO();
 function openAttendance(classId) {
-  const c = profCtx(), cls = c.d.classes.find(x => x.id === classId); if (!cls) return;
+  const c = profCtx(), cls = c.classes.find(x => x.id === classId); if (!cls) return;
   attDate = todayISO();
   const students = c.d.students.filter(s => s.modality === cls.modality);
   const render = () => {
@@ -68,7 +77,7 @@ function openAttendance(classId) {
       ${students.length ? students.map(s => `<label class="check"><input type="checkbox" name="s_${s.id}"${was(s.id) ? ' checked' : ''}> ${esc(s.name)}</label>`).join('') : '<p class="empty">Nenhum aluno cadastrado em ' + esc(cls.modality) + '. O dono cadastra os alunos na Área do Dono.</p>'}
       <div class="sheet-btns">${students.length ? '<button type="button" class="ghost" data-act="all">Marcar todos</button><button class="primary" type="submit">Salvar presenças</button>' : ''}</div></form>`;
   };
-  openSheet(`${cls.modality} · ${cls.day} ${cls.start}`, render,
+  openSheet(`Aula de ${cls.modality}${cls.day ? ` · ${cls.day} ${cls.start}` : ''}`, render,
     e => {
       e.preventDefault();
       const fd = new FormData(e.target), date = fd.get('date') || attDate, d = loadData();
@@ -99,7 +108,7 @@ function renderProfReport() {
   if (!c.t) { const m = '<p class="empty">' + 'Faça login novamente.' + '</p>'; rep.innerHTML = m; st.innerHTML = m; return; }
   if (!c.classes.length) { const m = '<p class="empty">Você ainda não tem aulas cadastradas.</p>'; rep.innerHTML = m; st.innerHTML = m; return; }
   const bars = rows => '<div class="bars mid">' + rows.map(([n, v, lab, max]) => `<div class="bar-row"><span>${esc(n)}</span><div class="bar-track"><i style="width:${max ? Math.round(v / max * 100) : 0}%"></i></div><b>${esc(lab)}</b></div>`).join('') + '</div>';
-  rep.innerHTML = bars(c.classes.map(x => { const r = (c.d.attendance || []).filter(a => a.classId === x.id), p = c.rate(r); return [`${x.modality} ${x.day}`, p, r.length ? p + '%' : '—', 100]; }));
+  rep.innerHTML = bars(c.classes.map(x => { const r = (c.d.attendance || []).filter(a => a.classId === x.id), p = c.rate(r); return [`${x.modality} ${x.day}`.trim(), p, r.length ? p + '%' : '—', 100]; }));
   const counts = c.mods.map(m => [m, c.d.students.filter(s => s.modality === m).length]), mx = Math.max(...counts.map(x => x[1]));
   st.innerHTML = bars(counts.map(([m, n]) => [m, n, String(n), mx]));
 }
