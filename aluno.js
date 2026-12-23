@@ -19,6 +19,8 @@ function renderAluno() {
   const box = document.getElementById('alunoMods'); if (!box) return;
   const c = alunoCtx(), set = (k, v, small) => { const e = document.querySelector(`[data-astat="${k}"]`); if (!e) return; e.querySelector('b').textContent = v; if (small) e.querySelector('small').textContent = small; };
   document.getElementById('alunoName').textContent = c.s ? `Olá, ${c.s.name.split(' ')[0]}!` : 'Olá!';
+  setPhoto('alunoName', c.s);
+  renderFee(c);
   const next = occurrences(c)[0];
   set('next', next ? `${next.label}, ${hLabel(next.cls.start)}` : '—', 'Próxima aula' + (c.s ? ' · ' + c.s.modality : ''));
   const recs = myRecs(c); set('freq', pct(recs) + '%');
@@ -29,6 +31,15 @@ function renderAluno() {
   document.getElementById('alunoNotice').innerHTML = notices.length ? `<b>◉ Avisos do Studio</b><p>${esc(notices[0].text)}</p><small>${fmtDate(notices[0].date)}</small>` : '<b>◉ Avisos do Studio</b><p>Nenhum aviso no momento.</p>';
   const limit = new Date(); limit.setDate(limit.getDate() - 7); const lim = `${limit.getFullYear()}-${pad(limit.getMonth() + 1)}-${pad(limit.getDate())}`;
   const n = notices.filter(x => x.date >= lim).length, dot = document.querySelector('header .dot'); if (dot) { dot.textContent = n; dot.style.display = n ? '' : 'none'; }
+}
+function renderFee(c) {
+  const el = document.getElementById('alunoFee'); if (!el) return;
+  if (!c.s) { el.innerHTML = '<p class="empty">Faça login para ver sua mensalidade.</p>'; return; }
+  const ym = monthKey(), f = feeOf(c.d, c.s, ym);
+  const hist = c.d.payments.filter(p => p.studentId === c.s.id && p.paid).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  el.innerHTML = `<div class="pay-line"><span>${monthLabel(ym)}</span><b>${badge(f.status)}</b></div>`
+    + (f.price ? `<div class="pay-line"><span>Valor</span><b>${brl(f.price)}</b></div><div class="pay-line"><span>Vencimento</span><b>${fmtDate(f.due)}</b></div>` : '')
+    + (hist.length ? '<h4>Últimos pagamentos</h4>' + hist.map(p => `<div class="pay-line"><span>${monthLabel(refOf(p))} · pago em ${fmtDate(p.date)}</span><b>${brl(p.amount)}</b></div>`).join('') : '');
 }
 function openMyClasses() {
   const c = alunoCtx(); if (!c.s) return;

@@ -19,7 +19,8 @@ function loadData() {
 }
 function saveData(d) {
   try { localStorage.setItem(SDF_KEY, JSON.stringify(d)); }
-  catch (e) { notify('Não foi possível salvar neste navegador.'); }
+  catch (e) { notify('Não foi possível salvar neste navegador.'); return false; }
+  return true;
 }
 const monthKey = (offset = 0) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
 const revenueOf = (d, ym) => d.payments.filter(p => p.paid && (p.date || '').slice(0, 7) === ym).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -84,20 +85,91 @@ function rerenderSheet() { if (sheetRender) document.getElementById('sheetBody')
 function closeSheet() { const w = document.getElementById('sheet'); if (w) w.classList.remove('open'); document.body.style.overflow = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+// ---------- Fotos ----------
+function avatar(p, size) {
+  const cls = 'avatar' + (size ? ' ' + size : '');
+  if (p && p.photo && p.photo.startsWith('data:image/')) return `<img class="${cls}" src="${esc(p.photo)}" alt="">`;
+  return `<span class="${cls}">${esc(((p && p.name) || '?').charAt(0).toUpperCase())}</span>`;
+}
+// recorta em quadrado e reduz, para caber no armazenamento do navegador
+function onPhoto(e) {
+  const input = e.target;
+  if (!input.matches('[data-photo]') || !input.files[0]) return;
+  const row = input.closest('form').querySelector('.photo-row');
+  const url = URL.createObjectURL(input.files[0]), img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'), side = Math.min(img.width, img.height);
+    c.width = c.height = 240;
+    c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 240, 240);
+    URL.revokeObjectURL(url);
+    const data = c.toDataURL('image/jpeg', 0.75);
+    row.querySelector('input').value = data;
+    row.querySelector('.avatar').outerHTML = avatar({ photo: data }, 'big');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); notify('Não foi possível ler essa imagem.'); };
+  img.src = url;
+}
+
+function setPhoto(titleId, p) {
+  const h = document.getElementById(titleId);
+  if (h && p && p.photo && !h.parentNode.querySelector('.avatar')) h.insertAdjacentHTML('beforebegin', avatar(p, 'big'));
+}
+
+// ---------- Mensalidades ----------
+const refOf = p => p.ref || (p.date || '').slice(0, 7);
+const monthLabel = ym => `${MONTHS[Number(ym.slice(5)) - 1]}/${ym.slice(0, 4)}`;
+function feeOf(d, s, ym) {
+  const plan = d.plans.find(p => p.name === s.plan), price = plan ? Number(plan.price) : 0;
+  const pays = d.payments.filter(p => p.studentId === s.id && refOf(p) === ym);
+  const paid = pays.filter(p => p.paid).reduce((t, p) => t + Number(p.amount || 0), 0);
+  const due = `${ym}-${pad(Math.min(28, Math.max(1, Number(s.dueDay) || 10)))}`;
+  const status = paid > 0 && paid >= price ? 'Pago' : !price ? 'Sem plano' : due < todayISO() ? 'Atrasado' : 'Pendente';
+  return { price, paid, due, status, owed: Math.max(0, price - paid) };
+}
+const badge = st => `<span class="fee-badge ${st === 'Pago' ? 'ok' : st === 'Atrasado' ? 'late' : ''}">${st}</span>`;
+function openFees() {
+  let offset = 0;
+  openSheet('Mensalidades', () => {
+    const d = loadData(), ym = monthKey(offset);
+    const list = d.students.map(s => [s, feeOf(d, s, ym)]);
+    const sum = fn => brl(list.reduce((t, [, f]) => t + fn(f), 0));
+    return `<div class="month-nav"><button type="button" class="ghost" data-act="prev">‹</button><b>${monthLabel(ym)}</b><button type="button" class="ghost" data-act="next">›</button></div>
+      <div class="pay-line"><span>Recebido</span><b>${sum(f => f.paid)}</b></div><div class="pay-line"><span>A receber</span><b>${sum(f => f.owed)}</b></div>
+      <div class="items">${list.length ? list.map(([s, f]) => `<div class="item">${avatar(s)}<div><b>${esc(s.name)}</b><small>${f.price ? brl(f.price) + ' · vence ' + fmtDate(f.due) : 'Defina um plano no cadastro'}</small>${badge(f.status)}</div><div class="item-actions">${f.owed ? `<button type="button" data-act="pay" data-id="${s.id}">Marcar pago</button>` : ''}</div></div>`).join('') : '<p class="empty">Nenhum aluno cadastrado ainda.</p>'}</div>
+      <p class="empty">Para desfazer um pagamento, use "Planos e Pagamentos".</p>`;
+  }, null, b => {
+    if (b.dataset.act === 'prev') offset--;
+    if (b.dataset.act === 'next') offset++;
+    if (b.dataset.act === 'pay') {
+      const d = loadData(), s = d.students.find(x => x.id === b.dataset.id), ym = monthKey(offset), f = s && feeOf(d, s, ym);
+      if (!f || !f.owed || !confirm(`Confirmar ${brl(f.owed)} de ${s.name} (${monthLabel(ym)})?`)) return;
+      // aproveita lançamentos pendentes do mês para não duplicar
+      d.payments = d.payments.filter(p => !(p.studentId === s.id && !p.paid && refOf(p) === ym));
+      d.payments.push({ id: uid(), studentId: s.id, amount: f.owed, date: todayISO(), ref: ym, paid: true });
+      if (!saveData(d)) return;
+      renderDashboard(); renderReport(); notify('Pagamento registrado.');
+    }
+    rerenderSheet();
+  });
+}
+
 // ---------- Cadastros (CRUD genérico) ----------
 const opt = (list, blank) => (blank ? [['', blank]] : []).concat(list.map(x => [x, x]));
 const CFG = {
   students: { key: 'students', title: 'Alunos', add: 'Novo aluno', empty: 'Nenhum aluno cadastrado ainda.',
     fields: [
+      { n: 'photo', l: 'Foto', t: 'photo' },
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
       { n: 'email', l: 'E-mail de login (opcional)', t: 'email' },
       { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') },
-      { n: 'plan', l: 'Plano', t: 'select', options: d => opt(d.plans.map(p => p.name), 'Sem plano') }],
+      { n: 'plan', l: 'Plano', t: 'select', options: d => opt(d.plans.map(p => p.name), 'Sem plano') },
+      { n: 'dueDay', l: 'Dia do vencimento (1 a 28)', t: 'number', step: '1', min: '1', max: '28', def: () => 10 }],
     item: (x) => [x.name, [x.email, x.modality, x.plan].filter(Boolean).join(' · ')] },
   teachers: { key: 'teachers', title: 'Professores', add: 'Novo professor', empty: 'Nenhum professor cadastrado ainda.',
     fields: [
+      { n: 'photo', l: 'Foto', t: 'photo' },
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
       { n: 'email', l: 'E-mail de login (opcional)', t: 'email' },
       { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
@@ -137,14 +209,15 @@ function sectionHtml(cfg, d) {
   const cur = editing[cfg.key] ? d[cfg.key].find(x => x.id === editing[cfg.key]) : null;
   const rows = list.length ? list.map(x => {
     const [t, s] = cfg.item(x, d);
-    return `<div class="item${cur && cur.id === x.id ? ' editing' : ''}"><div><b>${esc(t)}</b><small>${esc(s)}</small></div><div class="item-actions">${cfg.toggle ? `<button type="button" data-act="toggle" data-k="${cfg.key}" data-id="${x.id}">${x[cfg.toggle] ? 'Marcar pendente' : 'Marcar pago'}</button>` : ''}<button type="button" data-act="edit" data-k="${cfg.key}" data-id="${x.id}">Editar</button><button type="button" class="danger" data-act="del" data-k="${cfg.key}" data-id="${x.id}">Excluir</button></div></div>`;
+    return `<div class="item${cur && cur.id === x.id ? ' editing' : ''}">${cfg.fields.some(f => f.t === 'photo') ? avatar(x) : ''}<div><b>${esc(t)}</b><small>${esc(s)}</small></div><div class="item-actions">${cfg.toggle ? `<button type="button" data-act="toggle" data-k="${cfg.key}" data-id="${x.id}">${x[cfg.toggle] ? 'Marcar pendente' : 'Marcar pago'}</button>` : ''}<button type="button" data-act="edit" data-k="${cfg.key}" data-id="${x.id}">Editar</button><button type="button" class="danger" data-act="del" data-k="${cfg.key}" data-id="${x.id}">Excluir</button></div></div>`;
   }).join('') : `<p class="empty">${esc(cfg.empty)}</p>`;
   const fields = cfg.fields.map(f => {
     const v = cur ? cur[f.n] : (f.def ? f.def() : '');
     if (f.t === 'select') return `<label>${f.l}<select name="${f.n}"${f.req ? ' required' : ''}>${f.options(d).map(([val, lab]) => `<option value="${esc(val)}"${String(val) === String(v ?? '') ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>`;
+    if (f.t === 'photo') return `<label>${f.l} (opcional)<input type="file" accept="image/*" data-photo></label><div class="photo-row">${avatar({ name: cur ? cur.name : '', photo: v }, 'big')}<input type="hidden" name="${f.n}" value="${esc(v)}"></div>`;
     if (f.t === 'checkbox') return `<label class="check"><input type="checkbox" name="${f.n}"${v ? ' checked' : ''}> ${f.l}</label>`;
     if (f.t === 'password') return `<label>${f.l}<input name="${f.n}" type="password" autocomplete="new-password" minlength="6"${cur ? ' placeholder="Deixe em branco para manter"' : ' placeholder="Mínimo 6 caracteres"'}></label>`;
-    return `<label>${f.l}<input name="${f.n}" type="${f.t}" value="${esc(v)}"${f.req ? ' required' : ''}${f.step ? ` step="${f.step}"` : ''}${f.min ? ` min="${f.min}"` : ''}></label>`;
+    return `<label>${f.l}<input name="${f.n}" type="${f.t}" value="${esc(v)}"${f.req ? ' required' : ''}${f.step ? ` step="${f.step}"` : ''}${f.min ? ` min="${f.min}"` : ''}${f.max ? ` max="${f.max}"` : ''}></label>`;
   }).join('');
   return `<h3>${cfg.title} <span class="count">${list.length}</span></h3><div class="items">${rows}</div>
   <form class="sheet-form" data-form="${cfg.key}"><h4>${cur ? 'Editar' : cfg.add}</h4>${fields}<div class="sheet-btns"><button class="primary" type="submit">${cur ? 'Salvar alterações' : 'Adicionar'}</button>${cur ? `<button type="button" class="ghost" data-act="cancel" data-k="${cfg.key}">Cancelar</button>` : ''}</div></form>`;
@@ -174,7 +247,7 @@ function openOwnerSheet(which) {
       if (key === 'classes' && item.end <= item.start) { notify('O fim da aula precisa ser depois do início.'); return; }
       if (editing[key]) { const i = d[key].findIndex(x => x.id === editing[key]); if (i >= 0) d[key][i] = Object.assign({}, d[key][i], item); }
       else d[key].push(Object.assign({ id: uid() }, item));
-      editing[key] = null; saveData(d); rerenderSheet(); renderDashboard(); notify('Salvo!');
+      editing[key] = null; if (!saveData(d)) return; rerenderSheet(); renderDashboard(); notify('Salvo!');
     },
     b => {
       const k = b.dataset.k, id = b.dataset.id, d = loadData(), act = b.dataset.act;
@@ -190,7 +263,8 @@ function openOwnerSheet(which) {
         if (editing[k] === id) editing[k] = null;
         saveData(d); rerenderSheet(); renderDashboard();
       }
-    });
+    },
+    onPhoto);
 }
 function resetOwnerData() {
   if (!confirm('Zerar TODOS os dados (alunos, professores, aulas, planos, pagamentos e valores)? Isso não pode ser desfeito.')) return;
@@ -225,7 +299,7 @@ renderReport();
 function openProfile() {
   const me = sdfSession(); if (!me) { location.href = 'login.html'; return; }
   const label = { aluno: 'Aluno', professor: 'Professor', dono: 'Dono' }[me.role];
-  openSheet('Meu Perfil', () => `<div class="items" style="margin-top:14px"><div class="item"><div><b>${esc(me.name)}</b><small>${label} · ${esc(me.email || '')}</small></div></div></div>
+  openSheet('Meu Perfil', () => `<div class="items" style="margin-top:14px"><div class="item">${avatar(me.role === 'dono' ? me : (me.role === 'aluno' ? loadData().students : loadData().teachers).find(x => x.id === me.id) || me)}<div><b>${esc(me.name)}</b><small>${label} · ${esc(me.email || '')}</small></div></div></div>
     <form class="sheet-form" data-form="pw"><h4>Alterar senha</h4>
     <label>Senha atual<input type="password" name="cur" required autocomplete="current-password"></label>
     <label>Nova senha<input type="password" name="n1" minlength="6" required autocomplete="new-password"></label>

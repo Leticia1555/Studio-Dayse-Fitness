@@ -23,6 +23,7 @@ function renderProfessor() {
   set('turmas', today.length + (today.length === 1 ? ' turma' : ' turmas'));
   set('alunos', c.students.length);
   set('presencas', c.rate(c.recs) + '%');
+  setPhoto('profName', c.t);
   document.getElementById('profName').textContent = c.t ? `Olá, ${c.t.name.split(' ')[0]}!` : 'Olá, Professor!';
   document.getElementById('profSub').textContent = c.t ? 'Bem-vindo à sua área, professor!' : 'Faça login para começar.';
   if (!c.t) el.innerHTML = '<p class="empty">Faça login para ver suas turmas.</p>';
@@ -84,7 +85,7 @@ function myStudents() {
   openSheet('Meus alunos', () => {
     const cc = profCtx();
     if (!cc.students.length) return '<p class="empty">Nenhum aluno nas suas modalidades ainda. O dono cadastra os alunos na Área do Dono.</p>';
-    return '<div class="items">' + cc.students.map(s => { const r = (cc.d.attendance || []).filter(a => a.studentId === s.id && cc.classes.some(x => x.id === a.classId)); return `<div class="item"><div><b>${esc(s.name)}</b><small>${esc([s.modality, s.phone].filter(Boolean).join(' · '))}</small></div><small>${r.length ? 'Presença ' + cc.rate(r) + '%' : 'Sem chamadas'}</small></div>`; }).join('') + '</div>';
+    return '<div class="items">' + cc.students.map(s => { const r = (cc.d.attendance || []).filter(a => a.studentId === s.id && cc.classes.some(x => x.id === a.classId)); return `<div class="item">${avatar(s)}<div><b>${esc(s.name)}</b><small>${esc([s.modality, s.phone].filter(Boolean).join(' · '))}</small></div><small>${r.length ? 'Presença ' + cc.rate(r) + '%' : 'Sem chamadas'}</small></div>`; }).join('') + '</div>';
   });
 }
 
