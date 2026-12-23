@@ -189,7 +189,7 @@ const CFG = {
       { n: 'email', l: 'E-mail de login (opcional)', t: 'email' },
       { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
-      { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') }],
+      { n: 'modalities', l: 'Modalidades (marque uma ou mais)', t: 'multi' }],
     item: (x) => [x.name, [x.email, x.modality].filter(Boolean).join(' · ')] },
   classes: { key: 'classes', title: 'Aulas da semana', add: 'Nova aula', empty: 'Nenhuma aula cadastrada. Enquanto não houver aulas aqui, o site mostra a grade de exemplo.',
     fields: [
@@ -224,6 +224,7 @@ function sectionHtml(cfg, d) {
   const fields = cfg.fields.map(f => {
     const v = cur ? cur[f.n] : (f.def ? f.def() : '');
     if (f.t === 'select') return `<label>${f.l}<select name="${f.n}"${f.req ? ' required' : ''}>${f.options(d).map(([val, lab]) => `<option value="${esc(val)}"${String(val) === String(v ?? '') ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select></label>`;
+    if (f.t === 'multi') { const sel = cur ? (cur.modalities || [cur.modality]) : []; return `<fieldset style="border:0;padding:0;margin:0"><legend>${f.l}</legend>${MODALITIES.map(m => `<label class="check"><input type="checkbox" name="${f.n}" value="${esc(m)}"${sel.includes(m) ? ' checked' : ''}> ${esc(m)}</label>`).join('')}</fieldset>`; }
     if (f.t === 'photo') return `<label>${f.l} (opcional)<input type="file" accept="image/*" data-photo></label><div class="photo-row">${avatar({ name: cur ? cur.name : '', photo: v }, 'big')}<input type="hidden" name="${f.n}" value="${esc(v)}"></div>`;
     if (f.t === 'checkbox') return `<label class="check"><input type="checkbox" name="${f.n}"${v ? ' checked' : ''}> ${f.l}</label>`;
     if (f.t === 'password') return `<label>${f.l}<input name="${f.n}" type="password" autocomplete="new-password" minlength="6"${cur ? ' placeholder="Deixe em branco para manter"' : ' placeholder="Mínimo 6 caracteres"'}></label>`;
@@ -243,6 +244,7 @@ function openOwnerSheet(which) {
       const d = loadData(), fd = new FormData(e.target), item = {};
       for (const f of cfg.fields) {
         if (f.t === 'password') { const pw = String(fd.get(f.n) || ''); if (pw) { if (pw.length < 6) { notify('A senha precisa ter pelo menos 6 caracteres.'); return; } item.salt = uid(); item.hash = sdfHash(pw, item.salt); } continue; }
+        if (f.t === 'multi') { item[f.n] = fd.getAll(f.n); if (!item[f.n].length) { notify('Marque pelo menos uma modalidade.'); return; } item.modality = item[f.n].join(', '); continue; }
         if (f.t === 'checkbox') item[f.n] = fd.has(f.n);
         else if (f.t === 'number') item[f.n] = Number(fd.get(f.n)) || 0;
         else item[f.n] = String(fd.get(f.n) || '').trim();

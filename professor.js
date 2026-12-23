@@ -7,7 +7,7 @@ function profCtx() {
   const d = loadData();
   const t = d.teachers.find(x => x.id === getProfId()) || null;
   const own = t ? d.classes.filter(c => String(c.teacher || '').trim() === t.name.trim()).sort(byTime) : [];
-  const mods = t ? [...new Set([...own.map(c => c.modality), t.modality].filter(Boolean))] : [];
+  const mods = t ? [...new Set([...own.map(c => c.modality), ...(t.modalities || [t.modality])].filter(Boolean))] : [];
   // modalidade do professor sem aula na grade: libera a chamada do dia mesmo assim
   const free = mods.filter(m => !own.some(c => c.modality === m)).map(m => ({ id: 'mod:' + m, modality: m, day: '', start: '', end: '' }));
   const classes = own.concat(free);
