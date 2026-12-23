@@ -179,7 +179,7 @@ function sdfSession() {
 function sdfLogin(role, id) { try { localStorage.setItem('sdf_session', JSON.stringify({ role, id })); } catch (e) {} }
 function sdfLogout() { try { localStorage.removeItem('sdf_session'); } catch (e) {} location.href = 'login.html'; }
 // MODO TESTE: com true, a Área do Dono abre sem e-mail e senha. Troque para false antes de publicar.
-const SDF_TEST_MODE = true;
+const SDF_TEST_MODE = false;
 function sdfTestOwner() {
   if (!sdfOwner()) { const salt = Date.now().toString(36); try { localStorage.setItem('sdf_owner', JSON.stringify({ email: 'teste@studio.local', name: 'Administrador', salt, hash: sdfHash(Math.random().toString(36), salt) })); } catch (e) {} }
   sdfLogin('dono', 'owner');
