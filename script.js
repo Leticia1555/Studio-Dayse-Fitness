@@ -40,9 +40,28 @@ function selectDay(day, button) {
   if (!rows.length) { document.getElementById('scheduleList').innerHTML = '<p class="empty-day">Nenhuma aula neste dia.</p>'; return; }
   document.getElementById('scheduleList').innerHTML = rows.map(([time,name]) => `<button class="schedule-row" data-t="${escHtml(time)}" data-n="${escHtml(name)}" onclick="scheduleInfo(this.dataset.t,this.dataset.n)"><span class="clock">◷</span><b>${time}</b><span>${name}</span><i>›</i></button>`).join('');
 }
-function scheduleInfo(time, activity) { openModal('Aula de ' + activity); document.getElementById('modalText').textContent = `Horário: ${time}. Consulte a recepção para confirmar a disponibilidade.`; }
-function modalityInfo(name, description) { openModal(name); document.getElementById('modalText').textContent = description; }
-function openModal(title) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalText').textContent = 'Esta é uma demonstração interativa do sistema Studio Dayse Fitness.'; document.getElementById('modal').classList.add('show'); const f = document.getElementById('name'); if (f) f.focus(); }
+function scheduleInfo(time, activity) { openModal('Aula de ' + activity); document.getElementById('modalText').textContent = `Horário: ${time}. Consulte a recepção para confirmar a disponibilidade.`; sdfModalFields(false); }
+const SDF_MOD_DESC = {
+  'Hidro': 'Exercícios dentro da piscina, usando a resistência da água para trabalhar força e fôlego com pouco impacto nas articulações. Indicada para várias idades e para quem está começando ou voltando a se exercitar.',
+  'Natação': 'Aulas para aprender ou aperfeiçoar os estilos de nado, a respiração e a segurança na água. Trabalha o corpo todo e melhora o condicionamento.',
+  'Pilates': 'Exercícios controlados, coordenados com a respiração, que fortalecem o abdômen e as costas e melhoram postura, flexibilidade e equilíbrio.',
+  'Jiu-Jitsu': 'Arte marcial de luta no solo, com alavancas e imobilizações. Desenvolve defesa pessoal, disciplina, respeito e condicionamento.',
+  'Muay-Thai': 'Arte marcial tailandesa que usa punhos, cotovelos, joelhos e pernas. O treino melhora força, resistência, coordenação e confiança.',
+  'Funcional': 'Circuitos com movimentos do dia a dia, como agachar, puxar e empurrar. Trabalha força, agilidade e resistência.',
+  'Musculação': 'Treino com pesos e aparelhos para ganhar força e massa muscular e proteger as articulações, com progressão no seu ritmo.'
+};
+const sdfModInfo = name => (sdfLoad().modInfo || {})[name] || {};
+function modalityInfo(name) {
+  openModal(name);
+  const m = sdfModInfo(name), text = document.getElementById('modalText');
+  text.style.whiteSpace = 'pre-line';
+  text.textContent = (m.desc || SDF_MOD_DESC[name] || '') + (m.price ? '\n\nMensalidade: ' + Number(m.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '');
+  sdfModalFields(false);
+}
+function sdfModalFields(show) {
+  document.querySelectorAll('#modal label, #modal input, #modal select, #modal .primary').forEach(e => e.style.display = show ? '' : 'none');
+}
+function openModal(title) { sdfModalFields(true); document.getElementById('modalTitle').textContent = title; document.getElementById('modalText').textContent = 'Esta é uma demonstração interativa do sistema Studio Dayse Fitness.'; document.getElementById('modal').classList.add('show'); const f = document.getElementById('name'); if (f) f.focus(); }
 function closeModal() { document.getElementById('modal').classList.remove('show'); }
 function submitModal() { const name = document.getElementById('name').value.trim(); if (!name) { notify('Informe seu nome para continuar.'); return; } closeModal(); notify(`Solicitação registrada para ${name}! (modo demonstração)`); document.getElementById('name').value = ''; }
 

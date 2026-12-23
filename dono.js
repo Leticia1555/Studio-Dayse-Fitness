@@ -119,12 +119,12 @@ function setPhoto(titleId, p) {
 const refOf = p => p.ref || (p.date || '').slice(0, 7);
 const monthLabel = ym => `${MONTHS[Number(ym.slice(5)) - 1]}/${ym.slice(0, 4)}`;
 function feeOf(d, s, ym) {
-  const plan = d.plans.find(p => p.name === s.plan), price = plan ? Number(plan.price) : 0;
+  const price = Number(((d.modInfo || {})[s.modality] || {}).price) || 0;
   const pays = d.payments.filter(p => p.studentId === s.id && refOf(p) === ym);
   const paid = pays.filter(p => p.paid).reduce((t, p) => t + Number(p.amount || 0), 0);
   const due = `${ym}-${pad(Math.min(28, Math.max(1, Number(s.dueDay) || 10)))}`;
-  const status = paid > 0 && paid >= price ? 'Pago' : !price ? 'Sem plano' : due < todayISO() ? 'Atrasado' : 'Pendente';
-  return { price, paid, due, status, owed: Math.max(0, price - paid) };
+  const settled = pays.some(p => p.paid && p.settled), status = settled || (paid > 0 && paid >= price) ? 'Pago' : !price ? 'Sem valor' : due < todayISO() ? 'Atrasado' : 'Pendente';
+  return { price, paid, due, status, owed: settled ? 0 : Math.max(0, price - paid) };
 }
 const badge = st => `<span class="fee-badge ${st === 'Pago' ? 'ok' : st === 'Atrasado' ? 'late' : ''}">${st}</span>`;
 function openFees() {
@@ -135,8 +135,8 @@ function openFees() {
     const sum = fn => brl(list.reduce((t, [, f]) => t + fn(f), 0));
     return `<div class="month-nav"><button type="button" class="ghost" data-act="prev">‹</button><b>${monthLabel(ym)}</b><button type="button" class="ghost" data-act="next">›</button></div>
       <div class="pay-line"><span>Recebido</span><b>${sum(f => f.paid)}</b></div><div class="pay-line"><span>A receber</span><b>${sum(f => f.owed)}</b></div>
-      <div class="items">${list.length ? list.map(([s, f]) => `<div class="item">${avatar(s)}<div><b>${esc(s.name)}</b><small>${f.price ? brl(f.price) + ' · vence ' + fmtDate(f.due) : 'Defina um plano no cadastro'}</small>${badge(f.status)}</div><div class="item-actions">${f.owed ? `<button type="button" data-act="pay" data-id="${s.id}">Marcar pago</button>` : ''}</div></div>`).join('') : '<p class="empty">Nenhum aluno cadastrado ainda.</p>'}</div>
-      <p class="empty">Para desfazer um pagamento, use "Planos e Pagamentos".</p>`;
+      <div class="items">${list.length ? list.map(([s, f]) => `<div class="item">${avatar(s)}<div><b>${esc(s.name)}</b><small>${f.price ? brl(f.price) + ' · vence ' + fmtDate(f.due) : 'Defina o valor da modalidade'}</small>${badge(f.status)}</div><div class="item-actions">${f.owed ? `<button type="button" data-act="pay" data-id="${s.id}">Marcar pago</button>` : ''}</div></div>`).join('') : '<p class="empty">Nenhum aluno cadastrado ainda.</p>'}</div>
+      <p class="empty">Para desfazer um pagamento, use "Pagamentos".</p>`;
   }, null, b => {
     if (b.dataset.act === 'prev') offset--;
     if (b.dataset.act === 'next') offset++;
@@ -145,11 +145,27 @@ function openFees() {
       if (!f || !f.owed || !confirm(`Confirmar ${brl(f.owed)} de ${s.name} (${monthLabel(ym)})?`)) return;
       // aproveita lançamentos pendentes do mês para não duplicar
       d.payments = d.payments.filter(p => !(p.studentId === s.id && !p.paid && refOf(p) === ym));
-      d.payments.push({ id: uid(), studentId: s.id, amount: f.owed, date: todayISO(), ref: ym, paid: true });
+      d.payments.push({ id: uid(), studentId: s.id, amount: f.owed, date: todayISO(), ref: ym, paid: true, settled: true });
       if (!saveData(d)) return;
       renderDashboard(); renderReport(); notify('Pagamento registrado.');
     }
     rerenderSheet();
+  });
+}
+
+// ---------- Modalidades: valor e descrição ----------
+function openModalities() {
+  openSheet('Modalidades e valores', () => {
+    return MODALITIES.map(m => { const i = sdfModInfo(m); return `<form class="sheet-form" data-form="mod" data-mod="${m}"><h4>${m}</h4>
+      <label>Mensalidade (R$)<input name="price" type="number" step="0.01" min="0" value="${esc(i.price || '')}"></label>
+      <label>Descrição<textarea name="desc" rows="4">${esc(i.desc || SDF_MOD_DESC[m])}</textarea></label>
+      <div class="sheet-btns"><button class="primary" type="submit">Salvar ${m}</button></div></form>`; }).join('<hr>');
+  }, e => {
+    e.preventDefault();
+    const fd = new FormData(e.target), d = loadData(), name = e.target.dataset.mod;
+    d.modInfo = d.modInfo || {};
+    d.modInfo[name] = { price: Math.max(0, Number(fd.get('price')) || 0), desc: String(fd.get('desc')).trim() };
+    if (saveData(d)) notify(name + ' salvo!');
   });
 }
 
@@ -164,9 +180,8 @@ const CFG = {
       { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') },
-      { n: 'plan', l: 'Plano', t: 'select', options: d => opt(d.plans.map(p => p.name), 'Sem plano') },
       { n: 'dueDay', l: 'Dia do vencimento (1 a 28)', t: 'number', step: '1', min: '1', max: '28', def: () => 10 }],
-    item: (x) => [x.name, [x.email, x.modality, x.plan].filter(Boolean).join(' · ')] },
+    item: (x) => [x.name, [x.email, x.modality].filter(Boolean).join(' · ')] },
   teachers: { key: 'teachers', title: 'Professores', add: 'Novo professor', empty: 'Nenhum professor cadastrado ainda.',
     fields: [
       { n: 'photo', l: 'Foto', t: 'photo' },
@@ -185,11 +200,6 @@ const CFG = {
       { n: 'teacher', l: 'Professor', t: 'select', options: d => opt(d.teachers.map(p => p.name), 'Sem professor') }],
     sort: (a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start.localeCompare(b.start),
     item: (x) => [x.modality, `${x.day} · ${x.start} às ${x.end}${x.teacher ? ' · ' + x.teacher : ''}`] },
-  plans: { key: 'plans', title: 'Planos', add: 'Novo plano', empty: 'Nenhum plano cadastrado ainda.',
-    fields: [
-      { n: 'name', l: 'Nome do plano', t: 'text', req: 1 },
-      { n: 'price', l: 'Valor mensal (R$)', t: 'number', req: 1, step: '0.01', min: '0' }],
-    item: (x) => [x.name, brl(x.price) + ' por mês'] },
   notices: { key: 'notices', title: 'Avisos', add: 'Novo aviso', empty: 'Nenhum aviso publicado ainda.',
     fields: [{ n: 'text', l: 'Aviso', t: 'text', req: 1 }, { n: 'date', l: 'Data', t: 'date', req: 1, def: todayISO }],
     sort: (a, b) => (b.date || '').localeCompare(a.date || ''), item: x => [x.text, fmtDate(x.date)] },
@@ -223,7 +233,7 @@ function sectionHtml(cfg, d) {
   <form class="sheet-form" data-form="${cfg.key}"><h4>${cur ? 'Editar' : cfg.add}</h4>${fields}<div class="sheet-btns"><button class="primary" type="submit">${cur ? 'Salvar alterações' : 'Adicionar'}</button>${cur ? `<button type="button" class="ghost" data-act="cancel" data-k="${cfg.key}">Cancelar</button>` : ''}</div></form>`;
 }
 function openOwnerSheet(which) {
-  const map = { alunos: ['Cadastrar Alunos', ['students']], professores: ['Gerenciar Professores', ['teachers']], horarios: ['Horários e Modalidades', ['classes']], planos: ['Planos e Pagamentos', ['plans', 'payments']], avisos: ['Avisos do Studio', ['notices']] };
+  const map = { alunos: ['Cadastrar Alunos', ['students']], professores: ['Gerenciar Professores', ['teachers']], horarios: ['Horários e Modalidades', ['classes']], planos: ['Pagamentos', ['payments']], avisos: ['Avisos do Studio', ['notices']] };
   const [title, keys] = map[which];
   editing = {};
   openSheet(title, () => { const d = loadData(); return keys.map(k => sectionHtml(CFG[k], d)).join('<hr>'); },
@@ -267,7 +277,7 @@ function openOwnerSheet(which) {
     onPhoto);
 }
 function resetOwnerData() {
-  if (!confirm('Zerar TODOS os dados (alunos, professores, aulas, planos, pagamentos e valores)? Isso não pode ser desfeito.')) return;
+  if (!confirm('Zerar TODOS os dados (alunos, professores, aulas, mensalidades, pagamentos e valores)? Isso não pode ser desfeito.')) return;
   try { localStorage.removeItem(SDF_KEY); localStorage.removeItem('sdf_session'); } catch (e) {}
   if (!sdfSession()) { location.href = 'login.html'; return; }
   renderDashboard(); renderReport(); if (typeof renderProfessor === 'function') renderProfessor(); notify('Tudo zerado.');

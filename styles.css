@@ -966,3 +966,4 @@ button.stat{font:inherit;color:inherit;cursor:pointer}
 .month-nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
 .month-nav button{padding:8px 18px}
 .item>.avatar+div{flex:1;min-width:0}
+.sheet-form textarea{width:100%;box-sizing:border-box;background:#1b1a21;color:#fff;border:1px solid #ffffff2e;border-radius:10px;padding:10px;font:inherit;resize:vertical}
