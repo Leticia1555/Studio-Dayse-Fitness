@@ -30,28 +30,12 @@ function renderAluno() {
   const limit = new Date(); limit.setDate(limit.getDate() - 7); const lim = `${limit.getFullYear()}-${pad(limit.getMonth() + 1)}-${pad(limit.getDate())}`;
   const n = notices.filter(x => x.date >= lim).length, dot = document.querySelector('header .dot'); if (dot) { dot.textContent = n; dot.style.display = n ? '' : 'none'; }
 }
-const isBooked = (c, cls, date) => (c.d.bookings || []).find(b => b.studentId === c.s.id && b.classId === cls.id && b.date === date);
-function openReserve() {
-  const c = alunoCtx(); if (!c.s) return;
-  openSheet('Reservar aula', () => {
-    const cc = alunoCtx(), occ = occurrences(cc);
-    if (!occ.length) return `<p class="empty" style="margin-top:14px">Nenhuma aula de ${esc(cc.s.modality)} nos próximos dias. O dono cadastra as aulas em "Horários e Modalidades".</p>`;
-    return '<div class="items" style="margin-top:14px">' + occ.map(o => { const bk = isBooked(cc, o.cls, o.date); return `<div class="item${bk ? ' editing' : ''}"><div><b>${esc(o.cls.modality)}</b><small>${o.label} · ${o.cls.start} às ${o.cls.end}${o.cls.teacher ? ' · ' + esc(o.cls.teacher) : ''}</small></div><div class="item-actions"><button type="button" data-act="bk" data-id="${o.cls.id}" data-date="${o.date}">${bk ? 'Cancelar reserva' : 'Reservar'}</button></div></div>`; }).join('') + '</div>';
-  }, null, b => {
-    const d = loadData(), s = sdfSession(), ex = d.bookings.findIndex(x => x.studentId === s.id && x.classId === b.dataset.id && x.date === b.dataset.date);
-    if (ex >= 0) d.bookings.splice(ex, 1); else d.bookings.push({ id: uid(), studentId: s.id, classId: b.dataset.id, date: b.dataset.date });
-    saveData(d); rerenderSheet(); notify(ex >= 0 ? 'Reserva cancelada.' : 'Aula reservada!');
-  });
-}
 function openMyClasses() {
   const c = alunoCtx(); if (!c.s) return;
   openSheet('Minhas aulas', () => {
-    const cc = alunoCtx(), today = todayISO();
-    const list = (cc.d.bookings || []).filter(b => b.studentId === cc.s.id && b.date >= today).map(b => ({ b, cls: cc.d.classes.find(x => x.id === b.classId) })).filter(x => x.cls).sort((a, b) => a.b.date.localeCompare(b.b.date) || a.cls.start.localeCompare(b.cls.start));
-    return (list.length ? '<h3>Reservadas</h3><div class="items">' + list.map(({ b, cls }) => `<div class="item"><div><b>${esc(cls.modality)}</b><small>${fmtDate(b.date)} · ${cls.start} às ${cls.end}</small></div><div class="item-actions"><button type="button" class="danger" data-act="cancel" data-id="${b.id}">Cancelar</button></div></div>`).join('') + '</div>' : '<p class="empty" style="margin-top:14px">Você não tem aulas reservadas.</p>') + '<div class="sheet-btns" style="margin-top:16px"><button type="button" class="primary" data-act="reserve">Reservar aula</button></div>';
-  }, null, b => {
-    if (b.dataset.act === 'reserve') return openReserve();
-    const d = loadData(); d.bookings = d.bookings.filter(x => x.id !== b.dataset.id); saveData(d); rerenderSheet(); notify('Reserva cancelada.');
+    const occ = occurrences(alunoCtx());
+    if (!occ.length) return `<p class="empty" style="margin-top:14px">Nenhuma aula de ${esc(c.s.modality)} nos próximos dias. O dono cadastra as aulas em "Horários e Modalidades".</p>`;
+    return '<h3>Próximas aulas de ' + esc(c.s.modality) + '</h3><div class="items">' + occ.map(o => `<div class="item"><div><b>${o.label}</b><small>${o.cls.start} às ${o.cls.end}${o.cls.teacher ? ' · ' + esc(o.cls.teacher) : ''}</small></div></div>`).join('') + '</div>';
   });
 }
 function openEvolution() {
