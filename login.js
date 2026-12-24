@@ -1,9 +1,4 @@
 // ===== Tela de login =====
-const params = new URLSearchParams(location.search);
-let role = ['aluno', 'professor', 'dono'].includes(params.get('role')) ? params.get('role') : 'aluno';
-const form = document.getElementById('loginForm'), hint = document.getElementById('loginHint');
-const rnd = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-
 function go(r, id) {
   sdfLogin(r, id);
   const next = params.get('next');
@@ -11,32 +6,30 @@ function go(r, id) {
 }
 function render() {
   document.querySelectorAll('.role-tabs button').forEach(b => b.classList.toggle('on', b.dataset.role === role));
-  const setup = role === 'dono' && !sdfOwner();
-  form.dataset.mode = setup ? 'setup' : 'login';
-  form.innerHTML = (setup ? '<h4>Primeiro acesso do dono</h4>' : '') +
+  form.innerHTML =
     '<label>E-mail<input name="email" type="email" required autocomplete="username"></label>' +
-    '<label>Senha<input name="pw" type="password" required minlength="' + (setup ? 6 : 1) + '" autocomplete="' + (setup ? 'new-password' : 'current-password') + '"></label>' +
-    (setup ? '<label>Repita a senha<input name="pw2" type="password" required minlength="6" autocomplete="new-password"></label>' : '') +
-    '<div class="sheet-btns"><button class="primary" type="submit">' + (setup ? 'Criar acesso do dono' : 'Entrar') + '</button></div>';
+    '<label>Senha<input name="pw" type="password" required autocomplete="current-password"></label>' +
+    '<div class="sheet-btns"><button class="primary" type="submit">Entrar</button></div>';
   if (role === 'dono' && SDF_TEST_MODE) { form.insertAdjacentHTML('beforeend', '<button type="button" class="ghost" id="testBtn" style="margin-top:6px;padding:12px">Entrar sem senha (modo teste)</button>'); document.getElementById('testBtn').onclick = () => { sdfTestOwner(); go('dono', 'owner'); }; }
-  hint.textContent = setup ? 'Defina o e-mail e a senha do dono. Com eles você cadastra alunos e professores.'
-    : role === 'dono' ? 'Esqueceu a senha do dono? Nesta versão não há recuperação.'
+  hint.textContent = role === 'dono' ? 'Use o e-mail e a senha do dono cadastrados no sistema.'
     : 'Seu acesso é criado pelo dono do Studio. Esqueceu a senha? Peça para o dono redefinir.';
 }
 document.querySelectorAll('.role-tabs button').forEach(b => b.addEventListener('click', () => { role = b.dataset.role; render(); }));
-form.addEventListener('submit', e => {
+form.addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(form), email = String(fd.get('email')).trim().toLowerCase(), pw = String(fd.get('pw'));
-  if (form.dataset.mode === 'setup') {
-    if (pw !== fd.get('pw2')) { notify('As senhas não são iguais.'); return; }
-    const salt = rnd();
-    try { localStorage.setItem('sdf_owner', JSON.stringify({ email, name: 'Administrador', salt, hash: sdfHash(pw, salt) })); } catch (err) { notify('Não foi possível salvar neste navegador.'); return; }
-    go('dono', 'owner'); return;
-  }
-  let rec = null;
-  if (role === 'dono') { const o = sdfOwner(); rec = o && o.email === email ? o : null; }
-  else { const d = sdfLoad(); rec = ((role === 'aluno' ? d.students : d.teachers) || []).find(x => x.email === email) || null; }
-  if (!rec || !rec.hash || sdfHash(pw, rec.salt) !== rec.hash) { notify('E-mail ou senha incorretos.'); return; }
-  go(role, role === 'dono' ? 'owner' : rec.id);
+  const btn = form.querySelector('[type=submit]'), wanted = role; btn.disabled = true;
+  try {
+    const a = await sdfSignIn(email, pw);
+    const [p] = await sdfApi('/rest/v1/perfis?select=*&id=eq.' + a.user.id, { token: a.access_token });
+    if (!p || p.role !== wanted) { notify('Essa conta não é desta área.'); return; }
+    if (wanted === 'dono') { localStorage.setItem('sdf_owner', JSON.stringify({ email: p.email, name: p.name })); go('dono', 'owner'); return; }
+    const d = sdfLoad(), key = wanted === 'aluno' ? 'students' : 'teachers';
+    d[key] = (d[key] || []).filter(x => x.id !== p.id && x.email !== p.email).concat({ ...p.data, id: p.id, name: p.name, email: p.email });
+    localStorage.setItem('sdf_data', JSON.stringify(d));
+    go(wanted, p.id);
+  } catch (err) { notify(err.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : err.message); }
+  finally { btn.disabled = false; }
 });
+
 render();

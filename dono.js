@@ -238,30 +238,37 @@ function openOwnerSheet(which) {
   const [title, keys] = map[which];
   editing = {};
   openSheet(title, () => { const d = loadData(); return keys.map(k => sectionHtml(CFG[k], d)).join('<hr>'); },
-    e => {
+    async e => {
       e.preventDefault();
       const key = e.target.dataset.form, cfg = CFG[key]; if (!cfg) return;
       const d = loadData(), fd = new FormData(e.target), item = {};
       for (const f of cfg.fields) {
-        if (f.t === 'password') { const pw = String(fd.get(f.n) || ''); if (pw) { if (pw.length < 6) { notify('A senha precisa ter pelo menos 6 caracteres.'); return; } item.salt = uid(); item.hash = sdfHash(pw, item.salt); } continue; }
+        if (f.t === 'password') { const pw = String(fd.get(f.n) || ''); if (pw) { if (pw.length < 6) { notify('A senha precisa ter pelo menos 6 caracteres.'); return; } item.password = pw; } continue; }
         if (f.t === 'multi') { item[f.n] = fd.getAll(f.n); if (!item[f.n].length) { notify('Marque pelo menos uma modalidade.'); return; } item.modality = item[f.n].join(', '); continue; }
         if (f.t === 'checkbox') item[f.n] = fd.has(f.n);
         else if (f.t === 'number') item[f.n] = Number(fd.get(f.n)) || 0;
         else item[f.n] = String(fd.get(f.n) || '').trim();
         if (f.req && f.t !== 'number' && !item[f.n]) { notify(`Preencha: ${f.l}.`); return; }
       }
-      if (item.email !== undefined) {
-        const prev = editing[key] ? d[key].find(x => x.id === editing[key]) : null, hasHash = item.hash || (prev && prev.hash);
-        if (item.email && !hasHash) { notify('Defina uma senha para esse e-mail de login.'); return; }
-        if (!item.email && item.hash) { notify('Informe o e-mail de login ou deixe a senha em branco.'); return; }
-      }
+      const cloud = key === 'students' || key === 'teachers';
+      if (cloud && (!item.email || (!editing[key] && !item.password))) { notify('Informe o e-mail e a senha de acesso.'); return; }
       if (item.email) { item.email = item.email.toLowerCase(); const ow = sdfOwner(); if ([...d.students, ...d.teachers].some(x => x.email === item.email && x.id !== editing[key]) || (ow && ow.email === item.email)) { notify('Esse e-mail já está em uso.'); return; } }
       if (key === 'classes' && item.end <= item.start) { notify('O fim da aula precisa ser depois do início.'); return; }
+      if (cloud) {
+        const password = item.password; delete item.password;
+        const prev = d[key].find(x => x.id === editing[key]);
+        const { id, name, email, salt, hash, ...data } = { ...prev, ...item };
+        const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+        try {
+          const r = await sdfUsuarios({ action: 'salvar', id: editing[key], role: key === 'students' ? 'aluno' : 'professor', name, email, password, data });
+          item.id = r.id;
+        } catch (err) { notify(err.message); btn.disabled = false; return; }
+      }
       if (editing[key]) { const i = d[key].findIndex(x => x.id === editing[key]); if (i >= 0) d[key][i] = Object.assign({}, d[key][i], item); }
-      else d[key].push(Object.assign({ id: uid() }, item));
+      else d[key].push(Object.assign({ id: item.id || uid() }, item));
       editing[key] = null; if (!saveData(d)) return; rerenderSheet(); renderDashboard(); notify('Salvo!');
     },
-    b => {
+    async b => {
       const k = b.dataset.k, id = b.dataset.id, d = loadData(), act = b.dataset.act;
       if (act === 'edit') { editing[k] = id; rerenderSheet(); document.getElementById('sheetBody').querySelector(`form[data-form="${k}"]`).scrollIntoView({ block: 'center' }); }
       if (act === 'cancel') { editing[k] = null; rerenderSheet(); }
@@ -269,6 +276,9 @@ function openOwnerSheet(which) {
       if (act === 'del') {
         const extra = k === 'students' ? ' Os pagamentos dele também serão excluídos.' : '';
         if (!confirm('Excluir este registro?' + extra)) return;
+        if (k === 'students' || k === 'teachers') {
+          try { await sdfUsuarios({ action: 'excluir', id }); } catch (err) { notify(err.message); return; }
+        }
         d[k] = d[k].filter(x => x.id !== id);
         if (k === 'students') { d.payments = d.payments.filter(p => p.studentId !== id); d.attendance = (d.attendance || []).filter(a => a.studentId !== id); d.bookings = (d.bookings || []).filter(a => a.studentId !== id); }
         if (k === 'classes') { d.attendance = (d.attendance || []).filter(a => a.classId !== id); d.bookings = (d.bookings || []).filter(a => a.classId !== id); }
@@ -318,14 +328,25 @@ function openProfile() {
     <label>Repita a nova senha<input type="password" name="n2" minlength="6" required autocomplete="new-password"></label>
     <div class="sheet-btns"><button class="primary" type="submit">Salvar senha</button></div></form>
     <button type="button" class="danger-btn" data-act="logout" style="margin-top:16px"><span>↪</span>Sair da conta</button>`,
-    e => {
-      e.preventDefault(); const fd = new FormData(e.target), cur = fd.get('cur'), n1 = fd.get('n1');
+    async e => {
+      e.preventDefault(); const f = e.target, fd = new FormData(f), cur = fd.get('cur'), n1 = fd.get('n1');
       if (n1 !== fd.get('n2')) { notify('As senhas novas não são iguais.'); return; }
-      const d = loadData(), rec = me.role === 'dono' ? sdfOwner() : (me.role === 'aluno' ? d.students : d.teachers).find(x => x.id === me.id);
-      if (!rec || sdfHash(cur, rec.salt) !== rec.hash) { notify('Senha atual incorreta.'); return; }
-      rec.salt = uid(); rec.hash = sdfHash(n1, rec.salt);
-      if (me.role === 'dono') localStorage.setItem('sdf_owner', JSON.stringify(rec)); else saveData(d);
-      closeSheet(); notify('Senha alterada.');
+      try {
+        const a = await sdfSignIn(me.email, cur);
+        await sdfApi('/auth/v1/user', { method: 'PUT', body: { password: n1 }, token: a.access_token });
+        closeSheet(); notify('Senha alterada.');
+      } catch (err) { notify(err.message === 'Invalid login credentials' ? 'Senha atual incorreta.' : err.message); }
     },
     b => { if (b.dataset.act === 'logout') sdfLogout(); });
 }
+
+// O dono vê em qualquer celular os alunos e professores do banco.
+(async () => {
+  const me = sdfSession(); if (!me || me.role !== 'dono') return;
+  try {
+    const rows = await sdfApi('/rest/v1/perfis?select=*&role=neq.dono', { token: await sdfToken() });
+    const d = loadData(), pick = r => rows.filter(p => p.role === r).map(p => ({ ...p.data, id: p.id, name: p.name, email: p.email }));
+    d.students = pick('aluno'); d.teachers = pick('professor');
+    saveData(d); renderDashboard();
+  } catch (err) { notify(err.message); }
+})();
