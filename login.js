@@ -1,4 +1,7 @@
 // ===== Tela de login =====
+const params = new URLSearchParams(location.search);
+let role = ['aluno', 'professor', 'dono'].includes(params.get('role')) ? params.get('role') : 'aluno';
+const form = document.getElementById('loginForm'), hint = document.getElementById('loginHint');
 function go(r, id) {
   sdfLogin(r, id);
   const next = params.get('next');
