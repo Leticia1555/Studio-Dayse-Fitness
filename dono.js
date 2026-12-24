@@ -176,8 +176,8 @@ const CFG = {
     fields: [
       { n: 'photo', l: 'Foto', t: 'photo' },
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
-      { n: 'email', l: 'E-mail de login', t: 'email' },
-      { n: 'password', l: 'Senha de acesso', t: 'password' },
+      { n: 'email', l: 'E-mail de login (opcional)', t: 'email' },
+      { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modality', l: 'Modalidade', t: 'select', req: 1, options: () => opt(MODALITIES, 'Selecione') },
       { n: 'dueDay', l: 'Dia do vencimento (1 a 28)', t: 'number', step: '1', min: '1', max: '28', def: () => 10 }],
@@ -186,8 +186,8 @@ const CFG = {
     fields: [
       { n: 'photo', l: 'Foto', t: 'photo' },
       { n: 'name', l: 'Nome', t: 'text', req: 1 },
-      { n: 'email', l: 'E-mail de login', t: 'email' },
-      { n: 'password', l: 'Senha de acesso', t: 'password' },
+      { n: 'email', l: 'E-mail de login (opcional)', t: 'email' },
+      { n: 'password', l: 'Senha de acesso (opcional)', t: 'password' },
       { n: 'phone', l: 'Telefone', t: 'tel' },
       { n: 'modalities', l: 'Modalidades (marque uma ou mais)', t: 'multi' }],
     item: (x) => [x.name, [x.email, x.modality].filter(Boolean).join(' · ')] },

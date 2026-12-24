@@ -10,24 +10,9 @@ function render() {
     '<label>E-mail<input name="email" type="email" required autocomplete="username"></label>' +
     '<label>Senha<input name="pw" type="password" required autocomplete="current-password"></label>' +
     '<div class="sheet-btns"><button class="primary" type="submit">Entrar</button></div>';
-  if (role === 'dono') {
-    form.insertAdjacentHTML('beforeend',
-      '<button type="button" class="ghost" id="ownerFirstAccess" style="margin-top:10px;width:100%">Primeiro acesso do dono / recuperar senha</button>' +
-      '<p class="help">O cadastro inicial do dono precisa existir em Supabase &gt; Authentication &gt; Users e estar vinculado como dono pelo banco.sql.</p>');
-    document.getElementById('ownerFirstAccess').onclick = async () => {
-      const email = String(form.elements.email.value || '').trim().toLowerCase();
-      if (!email) { notify('Informe o e-mail do dono primeiro.'); form.elements.email.focus(); return; }
-      const b = document.getElementById('ownerFirstAccess'); b.disabled = true;
-      try {
-        await sdfApi('/auth/v1/recover', { method: 'POST', body: { email } });
-        notify('Se o e-mail estiver cadastrado, você receberá um link para criar ou redefinir sua senha.');
-      } catch (err) { notify(err.message || 'Não foi possível enviar o link.'); }
-      finally { b.disabled = false; }
-    };
-  }
-  hint.textContent = role === 'dono'
-    ? 'Entre com o e-mail e a senha do administrador do Studio.'
-    : 'O dono cria seu e-mail e senha no cadastro. Use essas credenciais para entrar.';
+  if (role === 'dono' && SDF_TEST_MODE) { form.insertAdjacentHTML('beforeend', '<button type="button" class="ghost" id="testBtn" style="margin-top:6px;padding:12px">Entrar sem senha (modo teste)</button>'); document.getElementById('testBtn').onclick = () => { sdfTestOwner(); go('dono', 'owner'); }; }
+  hint.textContent = role === 'dono' ? 'Use o e-mail e a senha do dono cadastrados no sistema.'
+    : 'Seu acesso é criado pelo dono do Studio. Esqueceu a senha? Peça para o dono redefinir.';
 }
 document.querySelectorAll('.role-tabs button').forEach(b => b.addEventListener('click', () => { role = b.dataset.role; render(); }));
 form.addEventListener('submit', async e => {
